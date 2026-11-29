@@ -1,0 +1,66 @@
+{
+  "dependencies": "node_modules",
+  "modelScripts": ["model.js"],
+  "drawings": [
+    {
+      "id": "penetrometer-assembly",
+      "title": "Penetrometer IoT SIAP LINTAS — Rakitan Lengkap",
+      "description": "Ilustrasi teknis prototipe penetrometer IoT SIAP LINTAS (kerucut 30° ASABE S313, sel beban tipe S 50 kg, ultrasonik HC-SR04P, pelat pijak reflektor, probe kadar air kapasitif, dan casing IP67).",
+      "concept": true,
+      "parts": [
+        {"id": "t-handle", "name": "Pegangan T & Grip Karet"},
+        {"id": "ip67-lid", "name": "Tutup Casing IP67"},
+        {"id": "electronics-tray", "name": "Modul Elektronik (ESP32, HX711, 18650, TP4056)"},
+        {"id": "ip67-case", "name": "Casing IP67, Tombol, LED, USB-C Bertutup & 3 Gland PG7"},
+        {"id": "load-cell", "name": "Sel Beban Tipe S 50 kg"},
+        {"id": "overload-stop", "name": "Penahan Beban Lebih (Pelat & Baut Stop)"},
+        {"id": "ultrasonic", "name": "Sensor Ultrasonik HC-SR04P, Braket & Tudung"},
+        {"id": "coupler", "name": "Konektor Ulir Heksagonal"},
+        {"id": "rod", "name": "Batang Baja Ø 9,53 mm × 60 cm"},
+        {"id": "cone", "name": "Kerucut Baja 30° Ø 12,83 mm (ASABE S313)"},
+        {"id": "foot-plate", "name": "Pelat Pijak Reflektor 25 × 35 cm"},
+        {"id": "moisture-probe", "name": "Probe Kadar Air v1.2 (0–10 cm, Dilapisi) & Kabel ke Gland"}
+      ],
+      "parameters": [
+        {
+          "key": "probeDepth",
+          "label": "Kedalaman tusuk",
+          "min": 0,
+          "max": 400,
+          "default": 0,
+          "step": 10,
+          "unit": "mm"
+        },
+        {
+          "key": "rodLength",
+          "label": "Panjang batang baja",
+          "min": 450,
+          "max": 650,
+          "default": 600,
+          "step": 25,
+          "unit": "mm"
+        }
+      ]
+    },
+    {
+      "id": "electronics-head",
+      "title": "Unit Kepala & Elektronik IP67 — Detail Internal",
+      "description": "Tampilan detail terurai unit kepala ukur dan isi casing IP67 SIAP LINTAS: ESP32 DevKit V1, penguat HX711, baterai 18650, modul pengisi TP4056, sel beban tipe S 50 kg, dan sensor ultrasonik HC-SR04P.",
+      "concept": true,
+      "parts": [
+        {"id": "t-handle-hub", "name": "Pegangan T & Klem Casing"},
+        {"id": "ip67-lid", "name": "Tutup Casing IP67 & Sekrup"},
+        {"id": "esp32", "name": "ESP32 DevKit V1 (BLE)"},
+        {"id": "tp4056", "name": "Pengisi TP4056 & Regulator 3,3 V"},
+        {"id": "hx711", "name": "Penguat Sel Beban HX711"},
+        {"id": "battery", "name": "Baterai Li-Ion 18650"},
+        {"id": "ip67-case", "name": "Casing IP67, Tombol, LED, USB-C Bertutup & 3 Gland PG7"},
+        {"id": "load-cell", "name": "Sel Beban Tipe S 50 kg"},
+        {"id": "overload-stop", "name": "Penahan Beban Lebih (Pelat & Baut Stop)"},
+        {"id": "ultrasonic", "name": "Sensor Ultrasonik HC-SR04P & Tudung"},
+        {"id": "coupler", "name": "Konektor Ulir Heksagonal"}
+      ],
+      "parameters": []
+    }
+  ]
+}

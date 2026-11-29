@@ -764,7 +764,7 @@ svg text{font-family:var(--mono)}
         <div class="sim-actions">
           <button class="btn sm alt" id="btnSimFs" title="Tampilkan layar penuh">Layar Penuh ⛶</button>
           <button class="btn sm alt" id="btnSimReload" title="Muat ulang simulasi">Muat Ulang ↻</button>
-          <a class="btn sm alt" id="btnSimExt" href="../simulator/penetrometer.html" target="_blank" style="text-decoration:none">Buka Tab Baru ↗</a>
+          <a class="btn sm alt" id="btnSimExt" href="simulator/penetrometer.html" target="_blank" style="text-decoration:none">Buka Tab Baru ↗</a>
         </div>
       </div>
       <div class="sim-stage" id="simStageBox">
@@ -904,7 +904,7 @@ svg text{font-family:var(--mono)}
   <div class="tour-links" id="tourLinks">
     <button class="tbtn blue" id="tourOpenSim">Simulator 3D (Di Sini)</button>
     <button class="tbtn grn" id="tourOpenBp">Blueprint Teknis (Di Sini)</button>
-    <a class="tbtn" href="../simulator/penetrometer.html" target="_blank">Tab Baru ↗</a>
+    <a class="tbtn" href="simulator/penetrometer.html" target="_blank">Tab Baru ↗</a>
     <button class="tbtn" id="tourReplay">Ulangi Tur ↻</button>
   </div>
   <div class="tour-prog"><i id="tourBar"></i></div>
@@ -989,8 +989,10 @@ svg text{font-family:var(--mono)}
   const UNLOAD_CELLS = new Set([1, 4, 7]); // top edge (row 0) unloading bays
 
   const load = (k, d) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : structuredClone(d); } catch { return structuredClone(d); } };
-  const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
+  let tourBackup = null; // salinan data pengguna selama tur demo; data demo tidak boleh ditulis ke penyimpanan
+  const save = (k, v) => { if (tourBackup && /^sl2_(par|h|ctf|sync)$/.test(k)) return; try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
   const $ = id => document.getElementById(id);
+  const num = (id, d) => { const v = $(id).valueAsNumber; return Number.isFinite(v) ? v : d; }; // 0 tetap 0; hanya kosong → bawaan
   const fmt = (n, d = 1) => Number(n).toFixed(d).replace('.', ',');
 
   let par = load('sl2_par', DEF_PAR);
@@ -1132,7 +1134,7 @@ svg text{font-family:var(--mono)}
 
     let lv = 0;
     if (hitFlood || hitWet || hitSoft) lv = 2;
-    else if (falseGreen) lv = 2; // Permukaan kering (crusting) tapi tapak/subsoil 15–30 cm masih plastis/lunak!
+    else if (hitPanWeak) lv = 2; // Tapak 15–30 cm lunak = MERAH berapa pun r (sama dengan firmware); falseGreen hanya label
     else if (hitEdge) lv = 1;
 
     const hitRain = par.hujan > 10;
@@ -1669,15 +1671,15 @@ svg text{font-family:var(--mono)}
   let activeSeason = 'mt2';
 
   function renderFeasibility() {
-    const ha = Math.max(10, Number($('fHa').value) || 100);
-    const cost = Math.max(100000, Number($('fCost').value) || 1000000);
-    const yld = Math.max(1, Number($('fYield').value) || 6.0);
-    const price = Math.max(1000, Number($('fPrice').value) || 6500);
-    const riskPct = Math.max(0, Math.min(100, Number($('fRisk').value) || 30));
-    const savePct = Math.max(0, Math.min(34, Number($('fSave').value) || 1.0));
-    const bogCount = Math.max(0, Number($('fBog').value) || 2);
+    const ha = Math.max(10, num('fHa', 100));
+    const cost = Math.max(100000, num('fCost', 1000000));
+    const yld = Math.max(1, num('fYield', 6.0));
+    const price = Math.max(1000, num('fPrice', 6500));
+    const riskPct = Math.max(0, Math.min(100, num('fRisk', 30)));
+    const savePct = Math.max(0, Math.min(34, num('fSave', 1.0)));
+    const bogCount = Math.max(0, num('fBog', 2));
 
-    const opsPerHa = Math.max(0, Number($('fOps').value) || 0);
+    const opsPerHa = Math.max(0, num('fOps', 0));
     const costPerHa = cost / ha;
     const opsCost = opsPerHa * ha;
     const revPerHa = yld * 1000 * price;
@@ -1745,12 +1747,12 @@ svg text{font-family:var(--mono)}
   // -------------------- Embedded 3D Simulator & Blueprint Controller --------------------
   const EMBED_MODES = {
     sim3d: {
-      src: '../simulator/penetrometer.html',
+      src: 'simulator/penetrometer.html',
       title: 'Simulator 3D Penetrometer SIAP LINTAS (Interaktif)',
       badge: 'penetrometer.html · 100% Luring',
     },
     blueprint: {
-      src: '../teardown/dist/siap-lintas-teardown.html',
+      src: 'teardown/siap-lintas-teardown.html',
       title: 'Prototipe Blueprint Teknis (Teardown Exploded-View)',
       badge: 'siap-lintas-teardown.html · 100% Luring',
     },
@@ -1873,10 +1875,10 @@ svg text{font-family:var(--mono)}
     const id = ($('newId').value || `B-${H.length + 1}`).trim().toUpperCase();
     H.push({
       id,
-      luas: Math.max(0.1, Number($('newLuas').value) || 1.0),
-      air: Number($('newAir').value) || 39,
+      luas: Math.max(0.1, num('newLuas', 1.0)),
+      air: Math.max(0, num('newAir', 39)),
       ci: 0.45, amb: 1.5, genang: false,
-      masak: Number($('newMasak').value) || 1,
+      masak: Math.max(0, num('newMasak', 1)),
       pts: 0, redHist: 0, done: false, gps: '−6,4340, 108,0790',
     });
     save('sl2_h', H);
@@ -2517,7 +2519,17 @@ svg text{font-family:var(--mono)}
     },
   ];
 
+  function restoreTourData() {
+    if (!tourBackup) return;
+    ({par, H, ctfMaps, syncQueue, profiles} = tourBackup);
+    activeSeason = tourBackup.season;
+    $('fRisk').value = tourBackup.risk;
+    tourBackup = null;
+    fillSelectors(); fillParForm(); showForm(0); renderStatusAndQueue(); renderCtf(); renderFeasibility(); updateSyncUI();
+  }
+
   function stopTour(remember = true) {
+    restoreTourData();
     tourActive = false;
     tourPaused = false;
     clearInterval(tourTick);
@@ -2531,6 +2543,7 @@ svg text{font-family:var(--mono)}
   }
 
   function runTourStep(i) {
+    if (!tourBackup) tourBackup = structuredClone({par, H, ctfMaps, syncQueue, profiles, season: activeSeason, risk: $('fRisk').value});
     clearInterval(tourTick);
     clearTimeout(tourSubTimer);
     closeCabMode();
@@ -2561,6 +2574,7 @@ svg text{font-family:var(--mono)}
       }, 100);
     } else {
       save('sl2_tour_seen', true);
+      restoreTourData(); // langkah terakhir menetap; pengguna boleh lanjut bekerja dengan datanya sendiri
     }
   }
 
