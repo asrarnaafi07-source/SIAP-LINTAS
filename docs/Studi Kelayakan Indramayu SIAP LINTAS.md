@@ -34,8 +34,8 @@ Simulasi dijalankan pada skala 1 unit alat SIAP LINTAS yang melayani **100 ha pe
 Perhitungan sengaja menggunakan **asumsi sangat konservatif** agar tidak melebih-lebihkan manfaat:
 
 * **Komponen Biaya (1 unit untuk 100 ha/musim):**
-  * Bahan perangkat (termasuk selongsong beban lebih, pelindung air, LED RGB & *buzzer*): **Rp805.000**
-  * Perakitan & kalibrasi awal (musim pertama): **Rp195.000**
+  * Bahan perangkat (termasuk selongsong beban lebih, pelindung air, LED RGB & *buzzer*): **Rp825.000**
+  * Perakitan & kalibrasi awal (musim pertama): **Rp175.000**
   * Total investasi tahun pertama: **Rp1.000.000/unit** → **Rp10.000/ha** (1 musim) atau **Rp5.000/ha** (2 musim/tahun = 200 ha).
   * Estimasi biaya pemeliharaan/baterai tahunan: **Rp200.000/tahun** → total biaya tahun 1 **Rp1.200.000** (**Rp6.000/ha/tahun**).
 * **Basis Nilai Panen Indramayu (Konservatif):**

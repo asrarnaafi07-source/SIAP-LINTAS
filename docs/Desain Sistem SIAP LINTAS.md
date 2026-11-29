@@ -144,9 +144,9 @@ Untuk kalibrasi, kadar air 10–20 cm diambil dengan bor tanah dan diukur secara
 | Selongsong penahan beban lebih (bubut) | — | 50.000 |
 | *Casing* IP67, 3 *cable gland* PG7, pegangan T | — | 115.000 |
 | Pelat pijak 25 × 35 cm + target pantul + tudung ultrasonik | — | 50.000 |
-| **Total bahan** | *(firmware v2.0: LittleFS + BLE MTU 128 + HX711 80 SPS)* | **±805.000** |
+| **Total bahan** | *(firmware v2.0: LittleFS + BLE MTU 128 + HX711 80 SPS)* | **825.000** |
 
-Biaya bahan menjadi ±Rp805.000 setelah penambahan LED RGB + *buzzer* pemandu laju tekan. Biaya satu unit termasuk perakitan dan kalibrasi tetap sekitar **Rp1.000.000/unit** (±Rp10.000/ha pada musim pertama), konsisten dengan naskah esai dan studi kelayakan Indramayu.
+Jumlah rincian di atas adalah Rp825.000 (koreksi dari angka lama ±Rp805.000 yang tidak sama dengan jumlah barisnya). Ditambah perakitan dan kalibrasi Rp175.000, biaya satu unit tetap **Rp1.000.000/unit** (±Rp10.000/ha pada musim pertama), konsisten dengan naskah esai dan studi kelayakan Indramayu.
 
 Semua harga perlu dicek ulang di toko daring. ADC2 ESP32 tidak dipakai, karena ADC2 tidak bisa digunakan saat radio aktif.
 

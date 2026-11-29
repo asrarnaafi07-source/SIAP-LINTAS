@@ -75,7 +75,7 @@ export function createConsole(app) {
   add(`<div class="mo" style="position:absolute;left:174px;top:74px;font-size:11.4px;letter-spacing:1.8px;color:#6d6357">KAPAN SAWAH SIAP DILINTASI COMBINE HARVESTER</div>`);
   add(`<div class="sm" style="position:absolute;left:1010px;top:30px;line-height:16px;letter-spacing:1.8px;text-align:right;width:330px">KERUCUT 30° · 130 MM² · ASABE S313<br>SEL BEBAN 50 KG · HC-SR04P · KAPASITIF<br>ESP32 · BLE · BEKERJA LURING</div>`);
   add(`<div style="position:absolute;left:1360px;top:28px;width:1px;height:52px;background:${C.faint}"></div>`);
-  add(`<div style="position:absolute;left:1378px;top:26px;color:${C.or};font-size:30px;font-weight:700;letter-spacing:-.6px;line-height:1">±Rp790rb</div>`);
+  add(`<div style="position:absolute;left:1378px;top:26px;color:${C.or};font-size:30px;font-weight:700;letter-spacing:-.6px;line-height:1">±Rp825rb</div>`);
   add(`<div class="sm" style="position:absolute;left:1380px;top:62px;letter-spacing:1.8px">BAHAN PER UNIT</div>`);
 
   // ------------------------------------------------------------ 01 status
