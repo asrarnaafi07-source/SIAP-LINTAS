@@ -1,0 +1,2601 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#173d28">
+<title>SIAP LINTAS — Aplikasi Lapangan &amp; Dasbor UPJA</title>
+<style>
+:root{
+  --bg:#edf3ee; --bg2:#e0ece3; --card:#fafdfb; --card-sub:#f1f7f3;
+  --ink:#15241b; --ink-2:#334a3c; --muted:#5d7466;
+  --brand:#173d28; --brand-2:#23583b; --accent:#1d8348; --accent-soft:rgba(29,131,72,.12);
+  --line:#cce0d2; --line-soft:#dfece3; --hair:#b4ceb9;
+  --green:#15803d; --green-bg:#e2f5e9; --green-bd:#8fd0a6;
+  --yellow:#9a6700; --yellow-bg:#fef4d6; --yellow-bd:#e5c35e;
+  --red:#c43424; --red-bg:#fde8e5; --red-bd:#e6a39a;
+  --blue:#1d5f94; --blue-bg:#e4f1fb; --blue-bd:#9bc2e2;
+  --shadow:0 1px 2px rgba(21,36,27,.05),0 6px 18px rgba(23,61,40,.06);
+  --r:8px; --r-sm:5px;
+  --ease:cubic-bezier(.22,1,.36,1); --dur-fast:150ms; --dur-med:240ms; --dur-slow:360ms;
+  --mono:'JetBrains Mono',ui-monospace,'Cascadia Mono',Consolas,monospace;
+  --sans:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+}
+:root[data-theme="dark"]{
+  --bg:#0e1511; --bg2:#152019; --card:#18241d; --card-sub:#111b15;
+  --ink:#e9f2ec; --ink-2:#c4d6ca; --muted:#88a192;
+  --brand:#d6ece0; --brand-2:#b0d4bf; --accent:#2db86c; --accent-soft:rgba(45,184,108,.18);
+  --line:#26392d; --line-soft:#1e2e24; --hair:#354e3f;
+  --green:#6ed695; --green-bg:#162d20; --green-bd:#2a573d;
+  --yellow:#f0c659; --yellow-bg:#332a12; --yellow-bd:#635121;
+  --red:#f2887a; --red-bg:#361c18; --red-bd:#6b352d;
+  --blue:#7db8eb; --blue-bg:#16293a; --blue-bd:#2b4f6e;
+  --shadow:0 2px 14px rgba(0,0,0,.42);
+}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);font:14px/1.5 var(--sans);-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums;overflow-x:clip;transition:background-color 220ms ease,color 220ms ease}
+button,input,select{font:inherit;color:inherit}
+
+/* Header — Editorial Instrument Bar */
+.topbar{background:var(--card);color:var(--ink);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:30;transition:background-color 220ms ease,border-color 220ms ease}
+.topbar-in{max-width:1160px;margin:0 auto;padding:0 20px 0 0;min-height:64px;display:flex;align-items:stretch;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.brand{display:flex;align-items:stretch;gap:14px}
+.brand-mark{width:64px;min-height:64px;background:var(--accent);display:grid;place-items:center;flex:none;transition:background-color var(--dur-med) var(--ease)}
+.brand-txt{display:flex;flex-direction:column;justify-content:center;padding:8px 0}
+.brand-kicker{font:700 9.5px var(--mono);letter-spacing:1.6px;color:var(--muted);text-transform:uppercase;line-height:1.2}
+.brand h1{margin:2px 0 0;font-size:19px;font-weight:800;letter-spacing:-.4px;line-height:1.1;display:flex;align-items:baseline;gap:6px}
+.brand h1 span{color:var(--accent);font-weight:400}
+.brand p{margin:2px 0 0;font:500 11.5px var(--sans);color:var(--muted);line-height:1.25}
+.top-meta{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:10px 0}
+.badge-bar{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 10px;border-radius:var(--r-sm);background:var(--card-sub);font:600 11px var(--mono);letter-spacing:.3px;border:1px solid var(--line);color:var(--ink);cursor:pointer;text-decoration:none;transition:transform var(--dur-fast) var(--ease),border-color var(--dur-fast) var(--ease),background-color var(--dur-fast) var(--ease)}
+.badge-bar:hover{border-color:var(--hair);background:var(--bg2);transform:translateY(-1px)}
+.badge-bar:active{transform:scale(.98)}
+.badge-bar.tour-cta{background:var(--accent);border-color:var(--accent);color:#fff}
+.badge-bar.tour-cta:hover{filter:brightness(1.07);background:var(--accent)}
+.dot{width:7px;height:7px;border-radius:50%;display:inline-block;background:var(--green)}
+.dot.off{background:#d49b0f}
+.dot.ble-on{background:#66e0a3;box-shadow:0 0 0 3px rgba(102,224,163,.25)}
+
+/* Architectural Underline Navigation Rail + Sliding Ink */
+.nav-wrap{background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:65px;z-index:25;transition:background-color 220ms ease,border-color 220ms ease}
+nav{position:relative;max-width:1160px;margin:0 auto;display:flex;align-items:stretch;gap:2px;padding:0 16px;overflow-x:auto;scrollbar-width:none}
+nav::-webkit-scrollbar{display:none}
+.nav-ink{position:absolute;bottom:0;left:0;height:2.5px;width:100px;background:var(--accent);border-radius:2px 2px 0 0;transform-origin:0 50%;transition:transform var(--dur-med) var(--ease);pointer-events:none;will-change:transform}
+nav button{position:relative;padding:11px 14px;border:0;border-bottom:2.5px solid transparent;border-radius:0;background:transparent;color:var(--muted);font:700 12.5px var(--sans);letter-spacing:.1px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;transition:color var(--dur-fast) var(--ease);white-space:nowrap;flex:none}
+nav button:hover{color:var(--ink)}
+nav button[aria-selected="true"]{color:var(--ink)}
+nav button .tab-badge{font:700 10px var(--mono);padding:1px 6px;border-radius:4px;background:var(--bg2);color:var(--ink-2);transition:background-color var(--dur-fast) var(--ease),color var(--dur-fast) var(--ease)}
+nav button[aria-selected="true"] .tab-badge{background:var(--accent-soft);color:var(--accent)}
+
+/* Layout, Staggered Cards & Motion */
+main{max-width:1160px;margin:0 auto;padding:20px 20px 64px}
+section{display:none}
+section.on{display:block;animation:panelIn var(--dur-med) var(--ease) both}
+@keyframes panelIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+section.on .kpi,section.on .card{animation:cardRise var(--dur-slow) var(--ease) both}
+section.on .kpi:nth-child(2){animation-delay:40ms}
+section.on .kpi:nth-child(3){animation-delay:80ms}
+section.on .kpi:nth-child(4){animation-delay:120ms}
+section.on .two-col > div:nth-child(2) .card:first-child{animation-delay:60ms}
+section.on .card + .card{animation-delay:90ms}
+@keyframes cardRise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.two-col{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);gap:16px;align-items:start}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px 18px;margin-bottom:16px;box-shadow:var(--shadow);transition:background-color 220ms ease,border-color 220ms ease,box-shadow var(--dur-fast) var(--ease)}
+.card-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid var(--line-soft)}
+.card-title{margin:0;font:700 12px var(--mono);letter-spacing:1.1px;text-transform:uppercase;color:var(--ink);display:flex;align-items:center;gap:8px}
+.card-title i{display:inline-block;width:3px;height:13px;border-radius:1px;background:var(--accent);flex:none}
+.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.muted{color:var(--muted)}
+small{font-size:11.8px;color:var(--muted)}
+
+/* Forms & Precision Buttons */
+label{display:block;font:600 11px var(--mono);letter-spacing:.4px;text-transform:uppercase;color:var(--muted);margin:10px 0 4px}
+input[type="number"],input[type="text"],select{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--card-sub);color:var(--ink);font:500 13.5px var(--sans);transition:border-color var(--dur-fast) var(--ease),background-color var(--dur-fast) var(--ease),box-shadow var(--dur-fast) var(--ease)}
+input[type="number"]{font-family:var(--mono);font-weight:600}
+input:focus,select:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft);background:var(--card)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.row3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.row2 > div,.row3 > div{display:flex;flex-direction:column;justify-content:flex-end}
+.checkline{display:flex;align-items:center;gap:8px;margin-top:11px;padding:8px 10px;border-radius:var(--r-sm);background:var(--card-sub);border:1px solid var(--line-soft);cursor:pointer;font:600 13px var(--sans);text-transform:none;letter-spacing:0;color:var(--ink);transition:border-color var(--dur-fast) var(--ease),background-color var(--dur-fast) var(--ease)}
+.checkline:hover{border-color:var(--hair)}
+.checkline input{width:16px;height:16px;accent-color:var(--accent);margin:0}
+.btn-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:11px}
+.btn{flex:1;min-width:124px;padding:9px 13px;border:1px solid transparent;border-radius:var(--r-sm);background:var(--brand);color:#fff;font:700 12.5px var(--sans);letter-spacing:.15px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;transition:transform var(--dur-fast) var(--ease),filter var(--dur-fast) var(--ease),border-color var(--dur-fast) var(--ease),background-color var(--dur-fast) var(--ease),box-shadow var(--dur-fast) var(--ease)}
+:root[data-theme="dark"] .btn{color:#0e1511}
+.btn:hover{filter:brightness(1.07);transform:translateY(-1px)}
+.btn:active{transform:scale(.98)}
+.btn:disabled{opacity:.48;cursor:not-allowed;transform:none}
+.btn.accent{background:var(--accent);color:#fff}
+.btn.blue{background:var(--blue);color:#fff}
+.btn.green{background:var(--green);color:#fff}
+:root[data-theme="dark"] .btn.accent{color:#fff}
+:root[data-theme="dark"] .btn.blue{background:#2a6ea8;color:#fff}
+:root[data-theme="dark"] .btn.green{background:#2c824e;color:#fff}
+:root[data-theme="dark"] .btn.alt{color:var(--ink)}
+:root[data-theme="dark"] .btn.danger{color:var(--red)}
+.btn.alt{background:var(--card-sub);color:var(--ink);border-color:var(--line)}
+.btn.alt:hover{background:var(--bg2);border-color:var(--hair);filter:none}
+.btn.sm{padding:6px 10px;font-size:11.8px;min-width:0;flex:none}
+.btn.danger{background:var(--red-bg);color:var(--red);border-color:var(--red-bd)}
+
+/* Status Pills & Banners — Restrained Instrument Semantics */
+.pill{display:inline-flex;align-items:center;gap:5px;padding:2px 8px;border-radius:4px;font:700 10.5px var(--mono);letter-spacing:.5px;border:1px solid transparent;white-space:nowrap;flex:none;max-width:100%}
+.HIJAU{background:var(--green-bg);color:var(--green);border-color:var(--green-bd)}
+.KUNING{background:var(--yellow-bg);color:var(--yellow);border-color:var(--yellow-bd)}
+.MERAH{background:var(--red-bg);color:var(--red);border-color:var(--red-bd)}
+.BIRU{background:var(--blue-bg);color:var(--blue);border-color:var(--blue-bd)}
+.status-banner{border-radius:var(--r-sm);padding:13px 14px;border:1px solid var(--line);border-left-width:4px;margin-bottom:10px;animation:bannerIn 200ms var(--ease) both}
+@keyframes bannerIn{from{opacity:.35;transform:translateY(3px)}to{opacity:1;transform:none}}
+.status-banner.HIJAU{background:var(--green-bg);border-color:var(--green-bd);border-left-color:var(--green);color:var(--ink)}
+.status-banner.KUNING{background:var(--yellow-bg);border-color:var(--yellow-bd);border-left-color:#d49b0f;color:var(--ink)}
+.status-banner.MERAH{background:var(--red-bg);border-color:var(--red-bd);border-left-color:var(--red);color:var(--ink)}
+.status-banner h3{margin:0 0 4px;font-size:15.5px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.status-banner p{margin:4px 0 0;font-size:13px;font-weight:600;color:var(--ink)}
+
+/* Rule checklist */
+.rules{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:5px}
+.rules li{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 10px;border-radius:var(--r-sm);background:var(--card-sub);font-size:12.2px;border:1px solid var(--line-soft);transition:border-color var(--dur-fast) var(--ease),background-color var(--dur-fast) var(--ease)}
+.rules li.hit{border-color:var(--accent);background:var(--card);font-weight:700}
+.rules li .r-tag{font:700 10px var(--mono);padding:2px 6px;border-radius:3px;letter-spacing:.4px}
+
+/* W-pattern dots & BLE log */
+.w-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 11px;border-radius:var(--r-sm);background:var(--card-sub);border:1px solid var(--line-soft);margin-bottom:10px;flex-wrap:wrap}
+.w-dots{display:flex;gap:5px;align-items:center}
+.w-dot{width:23px;height:23px;border-radius:50%;display:grid;place-items:center;font:700 10.5px var(--mono);border:1.5px solid var(--hair);background:var(--card);color:var(--muted);transition:transform var(--dur-fast) var(--ease),background-color var(--dur-fast) var(--ease),border-color var(--dur-fast) var(--ease)}
+.w-dot.done{background:var(--brand);color:var(--card);border-color:var(--brand)}
+.w-dot.active{border-color:var(--accent);color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft);transform:scale(1.12)}
+.ble-log{background:#111a14;color:#d6e7dc;font:11px/1.5 var(--mono);border-radius:var(--r-sm);padding:10px 12px;height:112px;overflow-y:auto;border:1px solid var(--line)}
+.ble-log .warn{color:#ff8f7a;font-weight:700}
+.ble-log .ok{color:#7be0a7}
+
+/* KPI Strip — Clean Hairline Instrument Readouts */
+.kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+.kpi{background:var(--card);border:1px solid var(--line);border-top:2.5px solid var(--accent);border-radius:var(--r);padding:12px 14px;box-shadow:var(--shadow);transition:transform var(--dur-fast) var(--ease),box-shadow var(--dur-fast) var(--ease),background-color 220ms ease}
+.kpi:hover{transform:translateY(-1px);box-shadow:0 4px 16px rgba(23,61,40,.09)}
+.kpi .k-lbl{font:700 10px var(--mono);text-transform:uppercase;letter-spacing:.9px;color:var(--muted)}
+.kpi .k-val{font:800 22px/1.15 var(--mono);letter-spacing:-.5px;margin-top:5px}
+.kpi .k-sub{font-size:11.5px;color:var(--muted);margin-top:3px}
+
+/* Plot Grid — Sage-Ivory Cards + Crisp 4px Semantic Left Rail */
+.plot-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.tile{border-radius:var(--r-sm);padding:11px 11px 10px 12px;background:var(--card-sub);color:var(--ink);border:1px solid var(--line);border-left:4px solid var(--hair);cursor:pointer;transition:transform var(--dur-fast) var(--ease),border-color var(--dur-fast) var(--ease),box-shadow var(--dur-fast) var(--ease),background-color var(--dur-fast) var(--ease);display:flex;flex-direction:column;gap:4px;text-align:left;position:relative}
+.tile.HIJAU{background:var(--card-sub);color:var(--ink);border-color:var(--line);border-left-color:var(--green)}
+.tile.KUNING{background:var(--card-sub);color:var(--ink);border-color:var(--line);border-left-color:#d49b0f}
+.tile.MERAH{background:var(--card-sub);color:var(--ink);border-color:var(--line);border-left-color:var(--red)}
+.tile:hover{transform:translateY(-2px);background:var(--card);border-color:var(--hair);box-shadow:0 6px 16px rgba(23,61,40,.09)}
+.tile:active{transform:scale(.99)}
+.tile .t-top{display:flex;align-items:center;justify-content:space-between;gap:4px;flex-wrap:wrap}
+.tile .t-badges{display:inline-flex;align-items:center;gap:4px;flex-wrap:wrap}
+.tile .t-id{font:800 14.5px var(--mono);color:var(--ink)}
+.tile .t-st{font:800 10px var(--mono);letter-spacing:.5px;padding:1px 6px;border-radius:3px}
+.tile.HIJAU .t-st{background:var(--green-bg);color:var(--green)}
+.tile.KUNING .t-st{background:var(--yellow-bg);color:var(--yellow)}
+.tile.MERAH .t-st{background:var(--red-bg);color:var(--red)}
+.tile .t-meta{font:600 11.2px var(--mono);color:var(--ink-2)}
+.tile .t-tag{font-size:11px;color:var(--muted);line-height:1.25}
+.tile .t-done{font:700 9.5px var(--mono);padding:1px 5px;border-radius:3px;background:var(--bg2);color:var(--ink-2);letter-spacing:.4px}
+
+/* Queue — Clean Dispatch Rows with Left Rail */
+.q-item{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;padding:11px 12px;border-radius:var(--r-sm);margin-bottom:8px;background:var(--card-sub);color:var(--ink);border:1px solid var(--line);border-left:4px solid var(--hair);transition:transform var(--dur-fast) var(--ease),border-color var(--dur-fast) var(--ease),opacity var(--dur-med) var(--ease),background-color var(--dur-fast) var(--ease)}
+.q-item:hover{background:var(--card);border-color:var(--hair)}
+.q-item.HIJAU{background:var(--card-sub);color:var(--ink);border-color:var(--line);border-left-color:var(--green)}
+.q-item.KUNING{background:var(--card-sub);color:var(--ink);border-color:var(--line);border-left-color:#d49b0f}
+.q-item.MERAH{background:var(--card-sub);color:var(--ink);border-color:var(--line);border-left-color:var(--red)}
+.q-item.done-row{opacity:.58;filter:saturate(.4)}
+.q-rank{width:26px;height:26px;border-radius:4px;background:var(--bg2);color:var(--ink);display:grid;place-items:center;font:800 12px var(--mono);flex:none}
+.q-body{flex:1}
+.q-head{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:4px}
+.q-act{font-size:12.4px;line-height:1.4;color:var(--ink-2)}
+.q-right{display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex:none}
+
+/* Controlled Traffic 10x10m Grid */
+.ctf-wrap{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.9fr);gap:16px;align-items:start}
+.ctf-grid{display:grid;grid-template-columns:repeat(10,1fr);gap:3px;background:var(--bg2);padding:8px;border-radius:var(--r);border:1px solid var(--line);user-select:none}
+.ctf-cell{aspect-ratio:1;border-radius:3px;display:grid;place-items:center;font:700 10.5px var(--mono);cursor:pointer;border:1px solid rgba(0,0,0,.07);position:relative;transition:transform var(--dur-fast) var(--ease),background-color var(--dur-fast) var(--ease)}
+.ctf-cell:hover{transform:scale(1.08);z-index:2}
+.c0{background:#dff3e4;color:#1f5c35}
+.c1{background:#fde79c;color:#735000}
+.c2{background:#f5b076;color:#6e2c00}
+.c3{background:#d44b34;color:#fff}
+:root[data-theme="dark"] .c0{background:#1b3324;color:#8ad8a4}
+:root[data-theme="dark"] .c1{background:#574719;color:#f7d979}
+:root[data-theme="dark"] .c2{background:#733916;color:#ffc497}
+:root[data-theme="dark"] .c3{background:#9c2c1f;color:#fff}
+.ctf-cell.lane{outline:2px dashed var(--brand);outline-offset:-2px}
+.ctf-cell.unload{box-shadow:inset 0 0 0 2.5px var(--blue)}
+.legend{display:flex;gap:10px;flex-wrap:wrap;font-size:11.5px;margin-top:8px;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:5px}
+.swatch{width:12px;height:12px;border-radius:3px;display:inline-block;border:1px solid rgba(0,0,0,.15)}
+
+/* Toast */
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%) translateY(80px);background:#111a14;color:#e9f2ec;border:1px solid #273b2f;padding:9px 15px;border-radius:var(--r-sm);font:600 12.5px var(--sans);box-shadow:0 8px 24px rgba(0,0,0,.28);z-index:80;transition:transform var(--dur-med) var(--ease),opacity var(--dur-med) var(--ease);opacity:0;pointer-events:none;max-width:92vw;text-align:center}
+.toast.show{transform:translateX(-50%) translateY(0);opacity:1}
+
+/* Guide Modal — Smooth Fade + Scale Transition */
+.modal-bg{position:fixed;inset:0;background:rgba(10,20,14,.62);backdrop-filter:blur(3px);z-index:90;display:flex;align-items:center;justify-content:center;padding:16px;opacity:0;visibility:hidden;pointer-events:none;transition:opacity var(--dur-med) var(--ease),visibility var(--dur-med)}
+.modal-bg.open{opacity:1;visibility:visible;pointer-events:auto}
+.modal{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:var(--r);max-width:740px;width:100%;max-height:88vh;overflow-y:auto;box-shadow:0 20px 54px rgba(0,0,0,.32);padding:18px 20px;transform:translateY(10px) scale(.98);transition:transform var(--dur-med) var(--ease)}
+.modal-bg.open .modal{transform:none}
+.modal-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line-soft);padding-bottom:10px;margin-bottom:12px}
+.modal-head h2{margin:0;font-size:16.5px;letter-spacing:-.2px;line-height:1.25}
+.demo-list{display:grid;gap:8px;margin:10px 0 12px}
+.demo-item{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:var(--r-sm);background:var(--card-sub);border:1px solid var(--line-soft);transition:border-color var(--dur-fast) var(--ease)}
+.demo-item:hover{border-color:var(--hair)}
+.demo-item > div > b{display:block;font-size:13px}
+.demo-item small{display:block;font-size:11.8px;margin-top:2px}
+@media (max-width:560px){.demo-item{flex-direction:column;align-items:stretch}}
+
+/* Animated Auto-Tour Dock & Spotlight */
+.tour-spot{position:relative;z-index:20;box-shadow:0 0 0 2.5px var(--accent),0 8px 24px rgba(29,131,72,.22)!important;animation:spotPulse 1.8s ease-in-out infinite}
+@keyframes spotPulse{0%,100%{box-shadow:0 0 0 2.5px var(--accent),0 8px 22px rgba(29,131,72,.20)}50%{box-shadow:0 0 0 5px rgba(29,131,72,.42),0 10px 28px rgba(29,131,72,.30)}}
+.tour-dock{position:fixed;left:50%;bottom:14px;transform:translateX(-50%) translateY(140%);width:min(760px,calc(100vw - 20px));background:#111a14;color:#e9f2ec;border:1px solid #273b2f;border-radius:var(--r);padding:12px 15px 10px;box-shadow:0 16px 42px rgba(0,0,0,.44);z-index:98;transition:transform var(--dur-med) var(--ease)}
+.tour-dock.on{transform:translateX(-50%) translateY(0)}
+.tour-top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.tour-kicker{display:inline-flex;align-items:center;gap:7px;font:700 10.5px var(--mono);letter-spacing:.9px;color:#84e6ae;text-transform:uppercase}
+.tour-kicker i{width:7px;height:7px;border-radius:50%;background:var(--accent);display:inline-block;animation:blinkDot 1.1s steps(2) infinite}
+.tour-dock.paused .tour-kicker i{animation:none;opacity:.4}
+@keyframes blinkDot{50%{opacity:.2}}
+.tour-title{font:700 14px var(--sans);margin:5px 0 2px;color:#fff}
+.tour-desc{font-size:12.2px;color:#c2d6c9;margin:0;line-height:1.45}
+.tour-actions{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.tbtn{padding:5px 9px;border-radius:var(--r-sm);border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.08);color:#fff;font:700 11px var(--sans);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:4px;transition:background-color var(--dur-fast) var(--ease),transform var(--dur-fast) var(--ease)}
+.tbtn:hover{background:rgba(255,255,255,.16)}
+.tbtn:active{transform:scale(.97)}
+.tbtn.pri{background:var(--accent);border-color:transparent}
+.tbtn.blue{background:#2a6ea8;border-color:transparent}
+.tbtn.grn{background:#2c824e;border-color:transparent}
+.tour-links{display:none;gap:7px;margin-top:8px;flex-wrap:wrap}
+.tour-links.show{display:flex}
+.tour-prog{height:3px;border-radius:99px;background:rgba(255,255,255,.14);overflow:hidden;margin-top:9px}
+.tour-prog > i{display:block;height:100%;width:0;background:var(--accent);transition:width .1s linear}
+body.tour-active main{padding-bottom:175px}
+body.tour-active .cab-overlay{padding-bottom:165px}
+body.tour-active .toast{bottom:152px}
+
+/* Chart SVG + Curve Draw Animation */
+#prof{width:100%;max-width:480px;display:block;margin:0 auto}
+svg text{font-family:var(--mono)}
+.ci-mean{stroke-dasharray:600;stroke-dashoffset:600;animation:drawLine 480ms var(--ease) forwards}
+@keyframes drawLine{to{stroke-dashoffset:0}}
+
+/* Embedded 3D Simulator & Blueprint Stage */
+.sim-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.sim-tabs{display:flex;gap:6px;flex-wrap:wrap}
+.sim-actions{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.sim-stage{position:relative;width:100%;aspect-ratio:16/9;min-height:360px;background:#efe7da;border:1px solid var(--line);border-radius:var(--r-sm);overflow:hidden;box-shadow:var(--shadow)}
+.sim-stage iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block;background:#efe7da}
+.sim-stage:fullscreen{border-radius:0;border:0;width:100vw;height:100vh}
+.sim-spec-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}
+.sim-chip{padding:10px 11px;border-radius:var(--r-sm);background:var(--card-sub);border:1px solid var(--line-soft);font-size:12px}
+.sim-chip b{display:block;font-size:12.2px;margin-bottom:3px;color:var(--ink)}
+.sim-keys{margin-top:10px;padding:8px 10px;border-radius:var(--r-sm);background:var(--card-sub);border:1px solid var(--line-soft);font-size:11.8px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.sim-keys kbd{font:700 10.5px var(--mono);padding:2px 6px;border-radius:4px;background:var(--card);border:1px solid var(--line);color:var(--ink)}
+
+/* Operator Tools — Combine Profile, Terramechanics Guidance, Retest Window */
+.op-box{margin:10px 0;padding:11px 12px;border-radius:var(--r-sm);background:var(--card-sub);border:1px solid var(--line)}
+.op-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.op-head b{font:700 11px var(--mono);letter-spacing:.7px;text-transform:uppercase;color:var(--muted)}
+.seg-group{display:inline-flex;gap:4px;flex-wrap:wrap}
+.seg-btn{padding:4px 8px;border-radius:4px;border:1px solid var(--line);background:var(--card);color:var(--ink-2);font:700 11px var(--mono);cursor:pointer;transition:background-color var(--dur-fast) var(--ease),color var(--dur-fast) var(--ease),border-color var(--dur-fast) var(--ease)}
+.seg-btn:hover{border-color:var(--hair);color:var(--ink)}
+.seg-btn.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.op-rule{font-size:12.8px;line-height:1.45;color:var(--ink);margin:0}
+.op-rule b{color:var(--ink)}
+.retest-box{margin-top:8px;padding:8px 10px;border-radius:var(--r-sm);background:var(--red-bg);border:1px solid var(--red-bd);font-size:12.2px;color:var(--ink)}
+.retest-box b{color:var(--red)}
+.op-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:9px}
+
+/* Mode Kabin — High-Contrast Fullscreen Operator Overlay */
+.cab-overlay{position:fixed;inset:0;z-index:95;background:#070c09;color:#f3faf5;display:flex;flex-direction:column;padding:16px 20px 20px;gap:14px;overflow-y:auto;opacity:0;visibility:hidden;pointer-events:none;transform:scale(.985);transition:opacity var(--dur-med) var(--ease),transform var(--dur-med) var(--ease),visibility var(--dur-med)}
+.cab-overlay.open{opacity:1;visibility:visible;pointer-events:auto;transform:none}
+.cab-overlay.cab-alert{animation:cabFlash .45s ease-in-out 3}
+@keyframes cabFlash{0%,100%{box-shadow:inset 0 0 0 0 rgba(235,58,42,0)}50%{box-shadow:inset 0 0 0 14px rgba(235,58,42,.95)}}
+.cab-top{flex:none;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;border-bottom:1px solid #223529;padding-bottom:12px}
+.cab-top-left{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.cab-brand{font:800 13px var(--mono);letter-spacing:1.2px;color:#84e6ae;text-transform:uppercase}
+.cab-select{min-height:46px;padding:8px 12px;border-radius:6px;border:1.5px solid #32523f;background:#111d16;color:#f3faf5;font:700 16px var(--sans);width:auto}
+.cab-pill{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:6px;background:#111d16;border:1px solid #2b4435;font:700 12px var(--mono);color:#a7d9bc}
+.cab-hero{flex:1 0 auto;border-radius:12px;padding:24px 26px;display:flex;flex-direction:column;justify-content:center;gap:14px;border:3px solid transparent;transition:background-color var(--dur-med) var(--ease),border-color var(--dur-med) var(--ease)}
+.cab-hero.HIJAU{background:#0e4f28;border-color:#44d67e;color:#fff}
+.cab-hero.KUNING{background:#754f00;border-color:#ffd047;color:#fff}
+.cab-hero.MERAH{background:#7a1c14;border-color:#ff7263;color:#fff}
+.cab-hero-top{display:flex;align-items:baseline;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.cab-status-lbl{font:900 clamp(38px,7vw,62px)/1 var(--mono);letter-spacing:1px}
+.cab-plot-lbl{font:800 clamp(22px,4vw,34px)/1.1 var(--mono);opacity:.95}
+.cab-instr{font:800 clamp(20px,3.2vw,30px)/1.28 var(--sans);margin:0;max-width:960px}
+.cab-sub{font:600 clamp(14px,2vw,18px)/1.4 var(--mono);opacity:.92;margin:0}
+.cab-metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.cab-m{background:rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.18);border-radius:8px;padding:10px 14px}
+.cab-m span{display:block;font:700 11px var(--mono);letter-spacing:.6px;opacity:.82}
+.cab-m b{display:block;font:800 clamp(20px,3vw,28px) var(--mono);margin-top:2px}
+.cab-actions{flex:none;display:grid;grid-template-columns:1.5fr 1fr 1fr;gap:12px}
+.cab-btn{min-height:66px;padding:14px 18px;border-radius:10px;border:2px solid #355442;background:#132119;color:#f3faf5;font:800 17px var(--sans);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:transform var(--dur-fast) var(--ease),filter var(--dur-fast) var(--ease),background-color var(--dur-fast) var(--ease)}
+.cab-btn:hover{filter:brightness(1.12)}
+.cab-btn:active{transform:scale(.98)}
+.cab-btn.pri{background:#1d8348;border-color:#4fe08a;color:#fff}
+.cab-btn.pri.rec{background:#c43424;border-color:#ff8f82;color:#fff}
+.cab-btn.warn{background:#3b2610;border-color:#f0c659;color:#ffe494}
+.cab-btn.exit{min-height:46px;padding:8px 16px;font-size:14px;background:#1a2920}
+.cab-warn-banner{flex:none;display:none;padding:12px 16px;border-radius:8px;background:#c43424;color:#fff;font:800 17px var(--sans);text-align:center;border:2px solid #ffb3aa}
+.cab-warn-banner.show{display:block}
+@media (max-width:760px){
+  .cab-actions{grid-template-columns:1fr}
+  .cab-metrics{grid-template-columns:1fr}
+}
+
+/* Social Shield Proof Card Modal */
+.proof-card{border:1.5px solid var(--line);border-top:5px solid var(--accent);border-radius:var(--r);background:var(--card-sub);padding:16px;margin-bottom:12px}
+.proof-card.HIJAU{border-top-color:var(--green)}
+.proof-card.KUNING{border-top-color:#d49b0f}
+.proof-card.MERAH{border-top-color:var(--red)}
+.proof-stamp{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding-bottom:10px;margin-bottom:10px;border-bottom:1px dashed var(--hair);font:700 11px var(--mono);color:var(--muted)}
+.proof-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}
+.proof-metric{background:var(--card);border:1px solid var(--line-soft);border-radius:var(--r-sm);padding:8px 10px}
+.proof-metric small{display:block;font:700 10.5px var(--mono)}
+.proof-metric b{display:block;font:800 16px var(--mono);margin-top:2px;color:var(--ink)}
+@media (max-width:560px){.proof-grid{grid-template-columns:1fr}}
+
+/* Responsive — Plan #1: un-stick .topbar before .topbar-in wraps */
+@media (max-width:1100px){
+  .topbar{position:relative}
+  .nav-wrap{top:0}
+  .topbar-in{padding:0 14px 0 0}
+}
+@media (max-width:860px){
+  .two-col,.ctf-wrap{grid-template-columns:1fr}
+  .kpi-grid{grid-template-columns:repeat(2,1fr)}
+  .sim-spec-grid{grid-template-columns:1fr}
+}
+@media (max-width:640px){
+  .topbar-in{padding:0 12px 10px 0}
+  .brand-mark{width:54px;min-height:54px}
+  .top-meta{padding:6px 0 0 12px}
+  nav{padding:0 8px}
+  nav button{font-size:12px;padding:10px 10px}
+  main{padding:14px 12px 56px}
+  .plot-grid{grid-template-columns:repeat(2,1fr)}
+  .row2,.row3{grid-template-columns:1fr}
+  .sim-stage{min-height:240px}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-in">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg width="28" height="30" viewBox="0 0 62 66" fill="none">
+          <path d="M12 8h38M31 8v42" stroke="#fff" stroke-width="4.5" stroke-linecap="round"/>
+          <path d="M25 50h12l-6 14z" fill="#fff"/>
+          <rect x="6" y="13" width="13" height="10" rx="2" fill="#fff"/>
+          <path d="M4 45h19M39 45h19" stroke="#fff" stroke-width="3.2" opacity=".78"/>
+        </svg>
+      </div>
+      <div class="brand-txt">
+        <span class="brand-kicker">PENETROMETER IoT · DI RENTANG INDRAMAYU</span>
+        <h1>SIAP LINTAS <span>/</span></h1>
+        <p>Penjadwalan <i>Combine Harvester</i> Berbasis Kekuatan Tanah</p>
+      </div>
+    </div>
+    <div class="top-meta">
+      <button class="badge-bar" id="btnBleTop" title="Hubungkan penetrometer ESP32 via Web Bluetooth">
+        <span class="dot off" id="bleDotTop"></span><span id="bleLblTop">Alat: Mode Demo</span>
+      </button>
+      <button class="badge-bar" id="btnSyncTop" title="Status penyimpanan lokal & sinkronisasi">
+        <span class="dot" id="netDot"></span><span id="syncLblTop">Luring · Tersimpan</span>
+      </button>
+      <button class="badge-bar tour-cta" id="btnTourTop" title="Mulai atau ulangi tur animasi otomatis"><span class="dot ble-on" style="background:#fff"></span>Tur Otomatis</button>
+      <button class="badge-bar" id="btnCabTop" title="Buka Mode Kabin kontras tinggi untuk operator combine">Mode Kabin</button>
+      <button class="badge-bar" id="btnGuide" title="Daftar panduan & uji cepat 1-klik">Panduan</button>
+      <button class="badge-bar" id="btnTheme" title="Ganti mode terang / gelap">Tema</button>
+    </div>
+  </div>
+</header>
+
+<div class="nav-wrap">
+  <nav role="tablist" aria-label="Navigasi SIAP LINTAS">
+    <button role="tab" aria-selected="true" data-t="ukur">Ukur</button>
+    <button role="tab" aria-selected="false" data-t="status">Status <span class="tab-badge" id="bRed">0</span></button>
+    <button role="tab" aria-selected="false" data-t="antrean">Antrean <span class="tab-badge" id="bQueue">0</span></button>
+    <button role="tab" aria-selected="false" data-t="jalur">Jalur 10×10 m</button>
+    <button role="tab" aria-selected="false" data-t="kelayakan">Indramayu</button>
+    <button role="tab" aria-selected="false" data-t="sim3d">Simulator 3D</button>
+    <button role="tab" aria-selected="false" data-t="atur">Kalibrasi</button>
+    <span class="nav-ink" id="navInk" aria-hidden="true"></span>
+  </nav>
+</div>
+
+<main>
+  <!-- ==================== TAB 1: UKUR LAPANGAN ==================== -->
+  <section id="ukur" class="on" role="tabpanel">
+    <div class="two-col">
+      <div>
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title"><i></i>Pengukuran Hamparan (Pola W)</h2>
+            <span class="pill BIRU" id="gpsTag">GPS: −6,4340, 108,0790</span>
+          </div>
+          <div class="row2">
+            <div>
+              <label for="selH">Pilih Hamparan</label>
+              <select id="selH"></select>
+            </div>
+            <div>
+              <label for="inLuas">Luas Petak (ha)</label>
+              <input id="inLuas" type="number" step="0.1" min="0.1">
+            </div>
+          </div>
+
+          <div class="w-bar" style="margin-top:10px">
+            <div>
+              <div style="font-size:12px;font-weight:700">Titik Pola W (min. 3 dari 5 titik)</div>
+              <small id="wSub">Tekan tombol di alat atau simulasi BLE</small>
+            </div>
+            <div class="w-dots" id="wDots"></div>
+          </div>
+
+          <div class="row3">
+            <div>
+              <label for="inAir">Kadar air 0–10 cm* (% vol.)</label>
+              <input id="inAir" type="number" step="0.1" min="5" max="75">
+            </div>
+            <div>
+              <label for="inCI">CI 0–15 cm (MPa)</label>
+              <input id="inCI" type="number" step="0.01" min="0" max="4">
+            </div>
+            <div>
+              <label for="inPan">Puncak CI 15–30 cm (MPa)</label>
+              <input id="inPan" type="number" step="0.01" min="0" max="4">
+            </div>
+          </div>
+          <div class="row2">
+            <div>
+              <label for="inAmb">Amblesan tanpa beban (cm)</label>
+              <input id="inAmb" type="number" step="0.5" min="0" max="40">
+            </div>
+            <div>
+              <label for="inMasak">Hari sejak masak fisiologis</label>
+              <input id="inMasak" type="number" step="1" min="0" max="20">
+            </div>
+          </div>
+          <label class="checkline"><input id="inGenang" type="checkbox"> Petak tergenang air (langsung MERAH tanpa ukur)</label>
+          <small style="display:block;margin-top:5px">*Probe kapasitif v1.2 mengukur lapisan 0–10 cm (ambang rasio <i>r</i> dikoreksi gravimetri 10–20 cm saat kalibrasi).</small>
+
+          <div class="btn-row">
+            <button class="btn accent" id="btnSim5">Ukur 5 Titik (Demo)</button>
+            <button class="btn alt" id="btnSim1" title="Simulasi tekan tombol ukur pada gagang alat">+1 Titik Ukur</button>
+          </div>
+          <div class="btn-row">
+            <button class="btn" id="btnSave">Simpan &amp; Hitung Status</button>
+            <button class="btn alt sm" id="btnGps">Ambil Lokasi GPS</button>
+            <button class="btn danger sm" id="btnOverload" title="Uji proteksi sel beban > 48 kgf sesuai firmware">Uji Batas Aman (48 kgf)</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <details>
+            <summary style="cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:10px">
+              <span class="card-title"><i></i>Log Koneksi Alat (Teknisi · BLE CSV)</span>
+              <span style="display:inline-flex;align-items:center;gap:8px">
+                <button type="button" class="btn alt sm" id="btnBlePanel">Hubungkan Alat</button>
+              </span>
+            </summary>
+            <div class="ble-log" id="bleLog" aria-live="polite" style="margin-top:10px"></div>
+            <small style="display:block;margin-top:6px">UUID: <span class="mono">6E400001-B5A3-F393-E0A9-E50E24DCCA9E</span> · Format: <span class="mono">titik,kedalaman_cm,CI_MPa,kadar_air_indeks</span></small>
+          </details>
+        </div>
+      </div>
+
+      <div>
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title"><i></i>Keputusan Kelayakan Lintas</h2>
+            <span class="mono" id="rRatioBadge" style="font-size:12.5px;font-weight:700"></span>
+          </div>
+          <div id="hasil"></div>
+          <div class="op-box" id="opBox"></div>
+          <ul class="rules" id="ruleList"></ul>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title"><i></i>Profil Tahanan Penetrasi 0–40 cm</h2>
+            <small class="mono">ASABE S313 · 130 mm²</small>
+          </div>
+          <svg id="prof" viewBox="0 0 380 265" role="img" aria-label="Grafik profil tahanan penetrasi CI 0 sampai 40 cm"></svg>
+          <div class="legend" style="justify-content:center">
+            <span><i class="swatch" style="background:var(--accent)"></i>Rata-rata titik</span>
+            <span><i class="swatch" style="background:var(--brand);opacity:.22"></i>Zona tapak bajak (~15–30 cm)</span>
+            <span><i class="swatch" style="background:var(--red)"></i>CI 0–15 cm (<span id="legCi">0,30</span> MPa)</span>
+            <span><i class="swatch" style="background:#d49b0f"></i>CI 15–30 cm (<span id="legPan">0,80</span> MPa)</span>
+            <span><i class="swatch" style="background:var(--ink);opacity:.45"></i>Batas 48 kgf</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 2: STATUS HAMPARAN ==================== -->
+  <section id="status" role="tabpanel">
+    <div class="kpi-grid" id="kpiGrid"></div>
+
+    <div class="two-col">
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title"><i></i>Peta Status Blok Hamparan</h2>
+          <button class="btn alt sm" id="btnAddPlot">+ Tambah Petak</button>
+        </div>
+        <div class="plot-grid" id="grid"></div>
+        <small style="display:block;margin-top:10px">Ketuk petak untuk membuka pengukuran detailnya. Petak berulang kali MERAH ditandai prioritas pengembalian jerami &amp; pupuk organik.</small>
+      </div>
+
+      <div>
+        <div class="card" id="bmkgCard"></div>
+        <div class="card" id="p3aCard"></div>
+        <div class="card" id="addPlotBox" style="display:none">
+          <div class="card-head">
+            <h2 class="card-title"><i></i>Tambah Hamparan Baru</h2>
+            <button class="btn alt sm" id="btnCloseAdd">Tutup</button>
+          </div>
+          <div class="row2">
+            <div><label for="newId">Kode Blok</label><input id="newId" type="text" placeholder="mis. B-10"></div>
+            <div><label for="newLuas">Luas (ha)</label><input id="newLuas" type="number" step="0.1" value="1.2"></div>
+          </div>
+          <div class="row2">
+            <div><label for="newAir">Kadar air awal (%)</label><input id="newAir" type="number" step="0.5" value="39"></div>
+            <div><label for="newMasak">Hari sejak masak</label><input id="newMasak" type="number" step="1" value="1"></div>
+          </div>
+          <button class="btn" id="btnCreatePlot">Tambahkan ke Hamparan</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 3: ANTREAN PANEN UPJA ==================== -->
+  <section id="antrean" role="tabpanel">
+    <div class="two-col">
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title"><i></i>Urutan Antrean Panen UPJA &amp; Penebas</h2>
+          <select id="selUnit" style="width:auto;padding:5px 8px;font-size:12.5px">
+            <option>Combine Unit 1 (Operator B)</option>
+            <option selected>Combine Unit 2 (Operator A)</option>
+            <option>Combine Unit 3 (Brigade Pangan)</option>
+          </select>
+        </div>
+        <div class="btn-row" style="margin:0 0 10px">
+          <button class="btn accent sm" data-qf="all">Semua</button>
+          <button class="btn alt sm" data-qf="ready">Siap Panen</button>
+          <button class="btn alt sm" data-qf="hold">Tunda / Keringkan</button>
+          <button class="btn accent sm" id="btnCopyWa" style="margin-left:auto">Salin Jadwal WA</button>
+        </div>
+        <div id="queue"></div>
+      </div>
+
+      <div>
+        <div class="card" id="upjaSummary"></div>
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title"><i></i>Aturan Prioritas Penjadwalan</h2>
+          </div>
+          <ol style="margin:0;padding-left:18px;font-size:13.5px;display:grid;gap:6px">
+            <li><b>Status kelayakan lintas utama:</b> urut <b>HIJAU → KUNING → MERAH</b>.</li>
+            <li><b>Kematangan gabah:</b> dalam status sama, <i>hari sejak masak fisiologis</i> terbesar dipanen lebih dulu untuk mencegah gabah rontok.</li>
+            <li><b>Pengecualian darurat:</b> petak <b>MERAH</b> yang lewat masak <b>&gt; 5 hari</b> tetap dipanen, tetapi <b>wajib di jalur tetap</b> dan bongkar gabah di tepi petak.</li>
+            <li><b>Hujan 24 jam &gt; 10 mm:</b> status seluruh hamparan otomatis turun 1 tingkat dan perlu ukur ulang.</li>
+          </ol>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 4: PETA FREKUENSI LINTASAN 10x10 m ==================== -->
+  <section id="jalur" role="tabpanel">
+    <div class="card">
+      <div class="card-head">
+        <h2 class="card-title"><i></i>Modul Jalur Tetap — Peta Frekuensi Lintasan (Sel 10 × 10 m)</h2>
+        <select id="selCtfPlot" style="width:auto;padding:5px 8px;font-size:12.5px"></select>
+      </div>
+      <div class="ctf-wrap">
+        <div>
+          <div class="ctf-grid" id="ctfGrid" role="grid" aria-label="Peta frekuensi lintasan sel 10 kali 10 meter"></div>
+          <div class="legend">
+            <span><i class="swatch c0"></i>0× (bebas injakan)</span>
+            <span><i class="swatch c1"></i>1× lintasan</span>
+            <span><i class="swatch c2"></i>2× lintasan</span>
+            <span><i class="swatch c3"></i>≥ 3× (risiko padat)</span>
+            <span><i class="swatch" style="background:transparent;border:2px dashed var(--brand)"></i>Jalur tetap</span>
+            <span><i class="swatch" style="background:transparent;border:2.5px solid var(--blue)"></i>Bongkar tepi</span>
+          </div>
+          <small style="display:block;margin-top:6px">Setiap sel mewakili <b>10 × 10 m</b> (sesuai akurasi GPS ponsel 3–5 m). Ketuk sel untuk menambah hitungan lintasan secara manual.</small>
+        </div>
+
+        <div>
+          <div class="card" style="margin-bottom:10px;background:var(--bg)">
+            <div style="font-weight:800;font-size:13.5px;margin-bottom:8px">Ringkasan Dampak Lintasan (0,8 ha / 80 sel)</div>
+            <div class="row2" id="ctfStats"></div>
+          </div>
+
+          <div class="btn-row" style="margin-top:0">
+            <button class="btn" id="btnSimCtf">Simulasi Jalur Tetap</button>
+            <button class="btn danger" id="btnSimRand">Simulasi Acak</button>
+          </div>
+          <div class="btn-row">
+            <button class="btn accent" id="btnTrackGps">Rekam GPS Kabin</button>
+            <button class="btn alt" id="btnClearCtf">Bersihkan Peta</button>
+          </div>
+          <p class="muted" style="font-size:12.5px;margin:10px 0 0">
+            Ponsel dipasang tetap di kabin <i>combine</i> dan merekam lintasan sebagai peta frekuensi. Menetapkan jalur masuk, lintas, dan bongkar gabah di tepi petak menjaga mayoritas area perakaran bebas pemadatan berulang.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 5: STUDI KELAYAKAN INDRAMAYU ==================== -->
+  <section id="kelayakan" role="tabpanel">
+    <div class="kpi-grid" id="feKpi"></div>
+
+    <div class="two-col">
+      <div>
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title"><i></i>Simulasi Lokasi: DI Rentang, Kab. Indramayu</h2>
+            <span class="pill BIRU">Ex-Ante · Data BPS</span>
+          </div>
+          <p class="muted" style="font-size:13px;margin:0 0 10px">
+            <b>Kab. Indramayu</b> adalah lumbung padi terbesar Jawa Barat (LBS ±126.088 ha; luas panen 2024: <b>212.866 ha</b>, BPS) dengan tanah <b>Aluvial–Inceptisol &amp; Vertisol</b> pada jaringan Irigasi Teknis <b>DI Rentang</b> (Gabuswetan, Kroya, Cikedung, Terisi). Pilih skenario musim untuk memuat kondisi hamparan nyata ke seluruh tab aplikasi:
+          </p>
+          <div class="btn-row" style="margin-top:0">
+            <button class="btn danger sm" id="btnScenMt1">MT I · Rendeng (Basah 16 mm)</button>
+            <button class="btn accent sm" id="btnScenMt2">MT II · Gadu (Normal 5 mm)</button>
+            <button class="btn alt sm" id="btnScenDry">Kemarau (Kering 0 mm)</button>
+          </div>
+          <div id="feScenBox" style="margin-top:10px;padding:10px 11px;border-radius:8px;background:var(--bg);border:1px solid var(--line-soft);font-size:13px"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title"><i></i>Kelayakan Kelembagaan Lokal Indramayu</h2>
+          </div>
+          <ul class="rules" style="margin-top:0">
+            <li><span><b>UPJA &amp; Operator <i>Combine</i></b> · Ukur 3–5 titik (±10 menit/blok)</span><span class="r-tag HIJAU">SIAP</span></li>
+            <li><span><b>Mitra Cai (P3A) DI Rentang</b> · Pengeringan blok merah 7–10 hari</span><span class="r-tag HIJAU">AKTIF</span></li>
+            <li><span><b>Penebas &amp; Poktan</b> · Antrean panen berbasis umur masak</span><span class="r-tag KUNING">KOORDINASI</span></li>
+            <li><span><b>Unwir / IPB / Unpad &amp; BPP</b> · Kalibrasi Atterberg &amp; tekan terkekang</span><span class="r-tag BIRU">MUSIM 1</span></li>
+          </ul>
+          <small style="display:block;margin-top:8px">Catatan kejujuran ilmiah: parameter fisik tanah dan persentase hasil terselamatkan di sebelah kanan adalah <b>asumsi kerja konservatif</b> untuk simulasi pra-uji lapang 30 pasang petak acak.</small>
+        </div>
+      </div>
+
+      <div>
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title"><i></i>Kalkulator Kelayakan Finansial (1 Unit UPJA)</h2>
+            <button class="btn alt sm" id="btnCopyFeas">Salin Ringkasan</button>
+          </div>
+          <div class="row2">
+            <div><label for="fHa">Luas layanan UPJA (ha/musim)</label><input id="fHa" type="number" step="10" min="10" value="100"></div>
+            <div><label for="fCost">Biaya alat + kalibrasi Th. 1 (Rp)</label><input id="fCost" type="number" step="50000" min="200000" value="1000000"></div>
+          </div>
+          <div class="row2">
+            <div><label for="fOps">Biaya operasional (Rp/ha/musim)</label><input id="fOps" type="number" step="1000" min="0" value="38000"></div>
+            <div><small style="display:block;margin-top:24px">Honor pengukur, data, perawatan, dan tambahan susut akibat penundaan blok merah.</small></div>
+          </div>
+          <div class="row2">
+            <div><label for="fYield">Produktivitas GKP konservatif (ton/ha)</label><input id="fYield" type="number" step="0.2" min="3" max="9" value="6.0"></div>
+            <div><label for="fPrice">Harga acuan HPP GKP (Rp/kg)</label><input id="fPrice" type="number" step="100" min="4000" value="6500"></div>
+          </div>
+          <div class="row3">
+            <div><label for="fRisk">% Petak basah</label><input id="fRisk" type="number" step="5" min="5" max="80" value="30"></div>
+            <div><label for="fSave">% Hasil diselamatkan</label><input id="fSave" type="number" step="0.2" min="0" max="15" value="1.0"></div>
+            <div><label for="fBog">Insiden terperosok dicegah</label><input id="fBog" type="number" step="1" min="0" max="10" value="2"></div>
+          </div>
+          <div id="feBreakdown" style="margin-top:12px;padding:11px 12px;border-radius:9px;background:var(--bg);border:1px solid var(--line-soft);font-size:13px"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 6: KALIBRASI, LURING & EKOSISTEM ==================== -->
+  <section id="atur" role="tabpanel">
+    <div class="two-col">
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title"><i></i>Parameter Kalibrasi Jenis Tanah</h2>
+          <small class="mono">Kalibrasi Lokal</small>
+        </div>
+        <p style="margin:0 0 8px;font-size:13px" class="muted">Nilai awal adalah <b>asumsi kerja</b>. Ganti setelah kalibrasi musim pertama (uji batas plastis Atterberg &amp; uji tekan terkekang di laboratorium).</p>
+        <label for="selSoil">Preset Jenis Tanah Sawah (Ordo &amp; Tekstur)</label>
+        <select id="selSoil">
+          <option value="custom">Kustom / Saat ini</option>
+          <option value="aluvial">Inceptisol / Aluvial — Lempung Berliat (θ_PL 44%, CI kritis 0,30 MPa)</option>
+          <option value="vertisol">Vertisol / Grumosol — Liat Berat (θ_PL 48%, CI kritis 0,35 MPa)</option>
+          <option value="lempung">Entisol / Aluvial Muda — Lempung (θ_PL 38%, CI kritis 0,28 MPa)</option>
+        </select>
+        <div class="row2">
+          <div><label for="pPL">Batas plastis θ<sub>PL</sub> (% vol.)</label><input id="pPL" type="number" step="0.5"></div>
+          <div><label for="pCI">CI kritis 0–15 cm (MPa)</label><input id="pCI" type="number" step="0.01"></div>
+        </div>
+        <div class="row3">
+          <div><label for="pPan">CI tapak 15–30 cm (MPa)</label><input id="pPan" type="number" step="0.05"></div>
+          <div><label for="pAmb">Batas amblesan (cm)</label><input id="pAmb" type="number" step="0.5"></div>
+          <div><label for="pHujan">Hujan BMKG 24 jam (mm)</label><input id="pHujan" type="number" step="1"></div>
+        </div>
+        <div class="btn-row">
+          <button class="btn" id="btnPar">Terapkan Kalibrasi</button>
+          <button class="btn alt" id="btnReset">Kembalikan Data Contoh</button>
+        </div>
+      </div>
+
+      <div>
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title"><i></i>Sinkronisasi Luring &amp; Ekspor Uji Coba</h2>
+            <span class="pill HIJAU" id="syncBadge">Tersimpan Lokal</span>
+          </div>
+          <p class="muted" style="font-size:13px;margin:0 0 10px">Seluruh pengukuran tersimpan luring di memori ponsel. Saat sinyal tersedia, sinkronkan ke basis data UPJA atau ekspor CSV untuk analisis uji coba 30 pasang petak (uji-<i>t</i> / Wilcoxon).</p>
+          <div id="syncInfo" class="mono" style="font-size:12px;padding:8px 10px;border-radius:8px;background:var(--bg);border:1px solid var(--line-soft)"></div>
+          <div class="btn-row">
+            <button class="btn accent" id="btnSyncNow">Sinkronkan Sekarang</button>
+            <button class="btn alt" id="btnExportCsv">Unduh Data CSV</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 7: SIMULATOR 3D & BLUEPRINT ==================== -->
+  <section id="sim3d" role="tabpanel">
+    <div class="card">
+      <div class="card-head">
+        <h2 class="card-title" id="simStageTitle"><i></i>Simulator 3D Penetrometer SIAP LINTAS (Interaktif)</h2>
+        <span class="pill BIRU" id="simStageBadge">penetrometer.html · 100% Luring</span>
+      </div>
+      <div class="sim-bar">
+        <div class="sim-tabs">
+          <button class="btn sm accent" id="btnModeSim3d">Simulator 3D Penetrometer</button>
+          <button class="btn sm alt" id="btnModeBlueprint">Blueprint Teardown Alat</button>
+        </div>
+        <div class="sim-actions">
+          <button class="btn sm alt" id="btnSimFs" title="Tampilkan layar penuh">Layar Penuh ⛶</button>
+          <button class="btn sm alt" id="btnSimReload" title="Muat ulang simulasi">Muat Ulang ↻</button>
+          <a class="btn sm alt" id="btnSimExt" href="../simulator/penetrometer.html" target="_blank" style="text-decoration:none">Buka Tab Baru ↗</a>
+        </div>
+      </div>
+      <div class="sim-stage" id="simStageBox">
+        <iframe id="sim3dFrame" title="Simulator 3D Penetrometer SIAP LINTAS" allow="fullscreen"></iframe>
+      </div>
+      <div class="sim-spec-grid">
+        <div class="sim-chip">
+          <b>Penahan Beban Lebih &amp; Kerucut ASABE S313</b>
+          <span class="muted">Kerucut 30° Ø 12,83 mm (130 mm²), sel beban tipe S 50 kg (batas aman 48 kgf) dengan pelat &amp; baut penahan beban lebih.</span>
+        </div>
+        <div class="sim-chip">
+          <b>Pelat Pijak 25 × 35 cm &amp; Sonar Bertudung</b>
+          <span class="muted">Pelat beralur U dengan target pantul Ø 8 cm tepat di bawah ultrasonik HC-SR04P bertudung percik &amp; probe kadar air 0–10 cm berlapis.</span>
+        </div>
+        <div class="sim-chip">
+          <b>Casing IP67 · 3 Gland PG7 &amp; X-Ray Internal</b>
+          <span class="muted">Klik <b>BUKA CASING</b> untuk inspeksi ESP32 DevKit V1, HX711 (GPIO16/4), baterai 18650, TP4056 + regulator 3,3 V, dan port USB-C bertutup.</span>
+        </div>
+      </div>
+      <div class="sim-keys">
+        <span class="muted" style="font-weight:700">Pintasan Simulator 3D:</span>
+        <span><kbd>U</kbd> Ukur</span>
+        <span><kbd>L</kbd> Label</span>
+        <span><kbd>C</kbd> Buka Casing</span>
+        <span><kbd>T</kbd> Tanah Utuh</span>
+        <span><kbd>O</kbd> Orbit</span>
+        <span><kbd>H</kbd> Hujan BMKG</span>
+        <span><kbd>1</kbd>–<kbd>4</kbd> Kamera</span>
+        <span><kbd>Spasi</kbd> Jeda</span>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div class="modal-bg" id="guideModal" role="dialog" aria-modal="true" aria-labelledby="guideTitle">
+  <div class="modal">
+    <div class="modal-head">
+      <div>
+        <h2 id="guideTitle">Panduan Dewan Juri &amp; Publik — SIAP LINTAS</h2>
+        <small>Tur interaktif 2 menit · Seluruh fitur berjalan 100% luring tanpa server</small>
+      </div>
+      <button class="btn alt sm" id="btnCloseGuide">Tutup</button>
+    </div>
+    <p style="margin:0 0 10px;font-size:13.5px">
+      <b>SIAP LINTAS</b> menyisipkan data kekuatan fisik tanah ke dalam penjadwalan <i>combine harvester</i> untuk mencegah pemadatan sawah di lapisan tapak bajak &amp; subsoil (&gt;29 cm). Klik salah satu tombol uji cepat di bawah untuk langsung mencoba setiap inovasi inti:
+    </p>
+    <div class="demo-list">
+      <div class="demo-item">
+        <div>
+          <b>1. Uji Deteksi <i>False Green</i> (Dua Zona 0–15 &amp; 15–30 cm)</b>
+          <small>Permukaan 0–10 cm kering (r = 0,77) tapi puncak tapak bajak 15–30 cm masih lunak (0,60 MPa) → sistem mencegah combine masuk.</small>
+        </div>
+        <button class="btn accent sm" id="demoFalseGreen">Uji Sekarang →</button>
+      </div>
+      <div class="demo-item">
+        <div>
+          <b>2. Simulasi Penetrometer BLE 5 Titik (Pola W)</b>
+          <small>Aliran CSV Nordic UART persis format firmware ESP32 + profil CI 0–40 cm &amp; garis batas aman sel beban 48 kgf.</small>
+        </div>
+        <button class="btn sm" id="demoBle5">Jalankan BLE →</button>
+      </div>
+      <div class="demo-item">
+        <div>
+          <b>3. Simulasi Hujan Deras BMKG (&gt;10 mm) &amp; Peringatan H-14 Mitra Cai</b>
+          <small>Status hamparan turun 1 tingkat otomatis saat hujan deras + pesan WA proaktif penutupan pintu air sejak H-14.</small>
+        </div>
+        <button class="btn sm" id="demoRain">Uji Hujan 18 mm →</button>
+      </div>
+      <div class="demo-item">
+        <div>
+          <b>4. Peta Frekuensi Lintasan 10 × 10 m (Jalur Tetap vs Acak)</b>
+          <small>Bandingkan luas terinjak track: ±70% (pola acak) turun menjadi 35% (jalur tetap) sehingga ≥65% zona akar aman.</small>
+        </div>
+        <button class="btn sm" id="demoCtf">Lihat Peta CTF →</button>
+      </div>
+      <div class="demo-item">
+        <div>
+          <b>5. Studi Kelayakan <i>Ex-Ante</i> DI Rentang, Kab. Indramayu</b>
+          <small>Simulasi MT I Rendeng vs MT II Gadu, rasio manfaat–biaya konservatif (HPP Rp6.500/kg), &amp; diskon tarif <i>Green-Slot</i>.</small>
+        </div>
+        <button class="btn sm" id="demoIndramayu">Buka Indramayu →</button>
+      </div>
+      <div class="demo-item">
+        <div>
+          <b>6. Mode Kabin Operator &amp; Profil <i>Combine</i> (Kontras Tinggi)</b>
+          <small>Layar kabin kontras ekstrem (layar tetap menyala), profil mesin (Mini / Medium DC-70 / Besar), batas isi tangki &amp; larangan belok patah (<i>pivot turn</i>), serta kilatan getar ≥3× lintasan.</small>
+        </div>
+        <button class="btn sm" id="demoCabMode">Buka Mode Kabin →</button>
+      </div>
+      <div class="demo-item">
+        <div>
+          <b>7. Kartu Bukti Uji Lahan (Kirim WA) &amp; Jadwal Cek Ulang</b>
+          <small>Laporan objektif berstempel lokasi &amp; waktu untuk petani, penebas, &amp; UPJA, jadwal cek ulang empiris blok MERAH, plus salin pesan WA &amp; unduh kartu PNG 100% luring.</small>
+        </div>
+        <button class="btn sm" id="demoProofCard">Lihat Kartu Bukti →</button>
+      </div>
+      <div class="demo-item" style="border-color:var(--blue-bd);background:var(--blue-bg)">
+        <div>
+          <b>8. Simulator 3D Penetrometer &amp; Penampang Tanah Sawah</b>
+          <small>Tampil langsung di tab <b>Simulator 3D</b>: coba <b>UKUR</b> (tusukan 0–40 cm &amp; sinar ultrasonik), <b>BUKA CASING</b> (x-ray ESP32/HX711/18650), penahan beban lebih, pelat pijak 25×35 cm, &amp; skenario <b>TERGENANG</b>.</small>
+        </div>
+        <button class="btn blue sm" id="demoSim3d">Buka Simulator 3D →</button>
+      </div>
+      <div class="demo-item" style="border-color:var(--green-bd);background:var(--green-bg)">
+        <div>
+          <b>9. Prototipe Blueprint Teknis (<i>Teardown Exploded-View</i>)</b>
+          <small>Bandingkan 2 tampilan (<i>Rakitan Lengkap</i> &amp; <i>Detail Internal IP67</i>), ubah <b>Exploded/Assembled</b>, geser slider <b>Kedalaman tusuk</b>, aktifkan <b>Annotations</b>, &amp; unduh <b>SVG/PNG/PDF</b>.</small>
+        </div>
+        <button class="btn green sm" id="demoBlueprint">Buka Blueprint →</button>
+      </div>
+    </div>
+    <div style="padding:10px 12px;border-radius:9px;background:var(--bg);border:1px solid var(--line-soft);font-size:12.5px">
+      <b>Transparansi Ilmiah:</b> Data luas panen Indramayu (212.866 ha, BPS) &amp; HPP GKP (Rp6.500/kg, Bapanas) adalah data sekunder resmi; ambang batas plastis (θ_PL 44%), CI kritis 0–15 cm (0,30 MPa), dan CI tapak 15–30 cm (0,80 MPa) merupakan <b>asumsi kerja awal</b> yang dikalibrasi melalui uji Atterberg &amp; tekan terkekang pada musim pertama.
+    </div>
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;flex-wrap:wrap">
+      <label style="display:flex;align-items:center;gap:7px;margin:0;cursor:pointer;font-size:12.5px">
+        <input type="checkbox" id="chkDontShowGuide" checked style="width:15px;height:15px;accent-color:var(--accent)"> Jangan tampilkan otomatis saat kunjungan berikutnya
+      </label>
+      <button class="btn alt sm" id="btnStartExplore">Mulai Jelajahi Aplikasi</button>
+    </div>
+  </div>
+</div>
+
+<div class="tour-dock" id="tourDock" role="region" aria-label="Tur panduan otomatis SIAP LINTAS">
+  <div class="tour-top">
+    <span class="tour-kicker"><i></i><span id="tourStepLbl">TUR OTOMATIS · 1 / 9</span></span>
+    <div class="tour-actions">
+      <button class="tbtn" id="tourPrev" title="Langkah sebelumnya">‹</button>
+      <button class="tbtn pri" id="tourPause">Jeda</button>
+      <button class="tbtn" id="tourNext" title="Langkah berikutnya">›</button>
+      <button class="tbtn" id="tourList" title="Buka daftar semua demo">Daftar</button>
+      <button class="tbtn" id="tourStop" title="Tutup tur otomatis">Selesai ✕</button>
+    </div>
+  </div>
+  <div class="tour-title" id="tourTitle"></div>
+  <p class="tour-desc" id="tourDesc"></p>
+  <div class="tour-links" id="tourLinks">
+    <button class="tbtn blue" id="tourOpenSim">Simulator 3D (Di Sini)</button>
+    <button class="tbtn grn" id="tourOpenBp">Blueprint Teknis (Di Sini)</button>
+    <a class="tbtn" href="../simulator/penetrometer.html" target="_blank">Tab Baru ↗</a>
+    <button class="tbtn" id="tourReplay">Ulangi Tur ↻</button>
+  </div>
+  <div class="tour-prog"><i id="tourBar"></i></div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<!-- ==================== INOVASI 1: MODE KABIN OPERATOR (KONTRAS TINGGI) ==================== -->
+<div class="cab-overlay" id="cabOverlay" role="dialog" aria-modal="true" aria-label="Mode Kabin Operator Combine">
+  <div class="cab-top">
+    <div class="cab-top-left">
+      <span class="cab-brand">SIAP LINTAS · MODE KABIN</span>
+      <select class="cab-select" id="cabSelPlot" aria-label="Pilih Blok Hamparan"></select>
+      <select class="cab-select" id="cabSelCombine" aria-label="Pilih Profil Combine">
+        <option value="mini">Mini-Combine (~1,5 t)</option>
+        <option value="medium">Medium (~3,0 t · DC-70)</option>
+        <option value="besar">Besar (&gt;4,0 t)</option>
+      </select>
+      <span class="cab-pill" id="cabWakePill">Layar Tetap Menyala</span>
+    </div>
+    <button class="cab-btn exit" id="btnCloseCab">Keluar Mode Kabin ✕</button>
+  </div>
+  <div class="cab-warn-banner" id="cabWarnBanner">PERINGATAN LINTASAN ≥ 3× DI SEL YANG SAMA — GESER KE JALUR TETAP!</div>
+  <div class="cab-hero HIJAU" id="cabHero"></div>
+  <div class="cab-actions">
+    <button class="cab-btn pri" id="cabBtnHarvest">MULAI PANEN (REKAM GPS)</button>
+    <button class="cab-btn warn" id="cabBtnTestWarn">UJI KILATAN ≥ 3× LINTASAN</button>
+    <button class="cab-btn" id="cabBtnProof">KARTU BUKTI WA</button>
+  </div>
+</div>
+
+<!-- ==================== INOVASI 2: KARTU BUKTI UJI LAHAN (KIRIM WA) ==================== -->
+<div class="modal-bg" id="proofModal" role="dialog" aria-modal="true" aria-labelledby="proofTitle">
+  <div class="modal" style="max-width:600px">
+    <div class="modal-head">
+      <div>
+        <h2 id="proofTitle">Kartu Bukti Uji Lahan — SIAP LINTAS</h2>
+        <small>Laporan objektif hasil ukur penetrometer untuk petani, penebas, &amp; ketua UPJA</small>
+      </div>
+      <button class="btn alt sm" id="btnCloseProof">Tutup</button>
+    </div>
+    <div id="proofCardBody"></div>
+    <div class="btn-row">
+      <button class="btn accent" id="btnProofCopyWa">Salin Pesan WA (Penebas/UPJA)</button>
+      <button class="btn" id="btnProofPng">Unduh Kartu PNG (Siap WA)</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  const SERVICE_UUID = '6e400001-b5a3-f393-e0a9-e50e24dcca9e';
+  const CHAR_TX_UUID = '6e400003-b5a3-f393-e0a9-e50e24dcca9e';
+  const CONE_AREA_MM2 = 130;
+  const MAX_SAFE_KGF = 48;
+  const MAX_SAFE_MPA = (MAX_SAFE_KGF * 9.80665) / CONE_AREA_MM2; // 3.62 MPa
+
+  const SOIL_PRESETS = {
+    aluvial:  {pl: 44, ciKritis: 0.30, ciPan: 0.80, amb: 5},
+    vertisol: {pl: 48, ciKritis: 0.35, ciPan: 0.90, amb: 5},
+    lempung:  {pl: 38, ciKritis: 0.28, ciPan: 0.75, amb: 5},
+  };
+
+  const DEF_PAR = {pl: 44, ciKritis: 0.30, ciPan: 0.80, amb: 5, hujan: 6};
+  const DEF_H = [
+    {id:'B-01', luas:1.2, air:34.0, ci:0.62, ciPan:1.58, amb:1.0, genang:false, masak:2, pts:5, redHist:0, done:false, gps:'−6,4312, 108,0784'},
+    {id:'B-02', luas:1.0, air:36.0, ci:0.55, ciPan:1.42, amb:1.5, genang:false, masak:0, pts:4, redHist:0, done:false, gps:'−6,4320, 108,0792'},
+    {id:'B-03', luas:0.9, air:41.0, ci:0.42, ciPan:1.18, amb:2.0, genang:false, masak:1, pts:5, redHist:1, done:false, gps:'−6,4329, 108,0801'},
+    {id:'B-04', luas:1.4, air:50.0, ci:0.12, ciPan:0.52, amb:8.0, genang:true,  masak:3, pts:0, redHist:3, done:false, gps:'−6,4338, 108,0780'},
+    {id:'B-05', luas:1.1, air:35.0, ci:0.58, ciPan:1.48, amb:1.0, genang:false, masak:0, pts:3, redHist:0, done:false, gps:'−6,4345, 108,0790'},
+    {id:'B-06', luas:1.3, air:42.0, ci:0.40, ciPan:1.12, amb:2.5, genang:false, masak:2, pts:5, redHist:1, done:false, gps:'−6,4354, 108,0804'},
+    {id:'B-07', luas:0.8, air:41.0, ci:0.38, ciPan:1.08, amb:2.0, genang:false, masak:1, pts:3, redHist:1, done:false, gps:'−6,4361, 108,0788'},
+    {id:'B-08', luas:1.0, air:47.0, ci:0.25, ciPan:0.70, amb:4.0, genang:false, masak:6, pts:5, redHist:2, done:false, gps:'−6,4369, 108,0797'},
+    {id:'B-09', luas:1.2, air:37.0, ci:0.50, ciPan:1.35, amb:1.0, genang:false, masak:1, pts:4, redHist:0, done:false, gps:'−6,4376, 108,0808'},
+  ];
+
+  // Controlled traffic default map: 10 cols x 8 rows = 80 cells (10 x 10 m each)
+  const CTF_COLS = 10, CTF_ROWS = 8;
+  const FIXED_LANES = new Set([1, 4, 7]); // vertical fixed tracks (every 30 m)
+  const UNLOAD_CELLS = new Set([1, 4, 7]); // top edge (row 0) unloading bays
+
+  const load = (k, d) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : structuredClone(d); } catch { return structuredClone(d); } };
+  const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
+  const $ = id => document.getElementById(id);
+  const fmt = (n, d = 1) => Number(n).toFixed(d).replace('.', ',');
+
+  let par = load('sl2_par', DEF_PAR);
+  let H = load('sl2_h', DEF_H);
+  let ctfMaps = load('sl2_ctf', {});
+  let syncQueue = load('sl2_sync', {pending: 0, lastSync: 'Belum pernah'});
+  let combineType = load('sl2_combine', 'medium');
+  let profiles = {}; // plotId -> array of 41-point CI curves
+  let qFilter = 'all';
+  let simTimer = null;
+  let gpsWatchId = null;
+  let bleConnected = false;
+  let wakeLock = null;
+  let cabPlotIdx = 0;
+
+  const COMBINE_PROFILES = {
+    mini:   {short: 'Mini ~1,5 t', label: 'Mini-Combine (~1,5 t)'},
+    medium: {short: 'Medium ~3 t', label: 'Medium (~3,0 t · DC-70)'},
+    besar:  {short: 'Besar >4 t',  label: 'Besar (>4,0 t)'},
+  };
+
+  function getOpGuidance(h, c, type = combineType) {
+    const prof = COMBINE_PROFILES[type] || COMBINE_PROFILES.medium;
+    if (c.lv === 0) {
+      if (type === 'besar') return {
+        combineLabel: prof.label, tank: 'Maks. 85%',
+        rule: 'Panen normal · Isi tangki maks. 85% · Hindari belok patah / putar di tempat di dekat pematang.',
+        shortRule: 'PANEN NORMAL · TANGKI MAKS. 85% · JAGA JALUR KELUAR',
+      };
+      return {
+        combineLabel: prof.label, tank: '100% (Penuh)',
+        rule: 'Panen normal · Tangki gabah boleh penuh (100%) · Prioritas Diskon Petak Kering (−8%).',
+        shortRule: 'PANEN NORMAL · TANGKI PENUH · DISKON PETAK KERING −8%',
+      };
+    }
+    if (c.lv === 1) {
+      if (type === 'mini') return {
+        combineLabel: prof.label, tank: 'Maks. 70%',
+        rule: 'Jalur tetap · Isi tangki maks. 70% · Bongkar gabah di tepi petak.',
+        shortRule: 'JALUR TETAP · TANGKI MAKS. 70% · BONGKAR TEPI',
+      };
+      if (type === 'besar') return {
+        combineLabel: prof.label, tank: 'Maks. 40%',
+        rule: 'Jalur tetap ketat · Isi tangki maks. 40% (bongkar tepi) · Dilarang belok patah / putar di tempat di tengah petak.',
+        shortRule: 'JALUR TETAP KETAT · TANGKI MAKS. 40% · DILARANG PUTAR DI TEMPAT',
+      };
+      return {
+        combineLabel: prof.label, tank: 'Maks. 50%',
+        rule: 'Jalur tetap · Isi tangki maks. 50% (bongkar di tepi) · Dilarang belok patah / putar di tempat di tengah petak.',
+        shortRule: 'JALUR TETAP · TANGKI MAKS. 50% (BONGKAR TEPI) · DILARANG PUTAR DI TEMPAT',
+      };
+    }
+    if (c.emergency) return {
+      combineLabel: prof.label, tank: 'Maks. 40%',
+      rule: 'PANEN DARURAT lewat masak > 5 hari: wajib jalur tetap, isi tangki maks. 40%, bongkar di tepi, & gunakan mini-combine bila tersedia.',
+      shortRule: 'PANEN DARURAT JALUR TETAP · TANGKI MAKS. 40% · BONGKAR TEPI',
+    };
+    return {
+      combineLabel: prof.label, tank: '0% (Tunda)',
+      rule: 'TUNDA PANEN · Dilarang masuk petak — risiko tinggi mesin terperosok & merusak tapak bajak (15–30 cm).',
+      shortRule: 'DILARANG MASUK · TUNDA & KERINGKAN VIA MITRA CAI (P3A)',
+    };
+  }
+
+  function getRetestWindow(h, c) {
+    if (c.lv < 2) return null;
+    const dr = c.r - 0.90;
+    let days = '2–3 hari', action = 'Keringkan parit cacing';
+    if (h.genang || par.hujan > 10) {
+      days = '7–10 hari'; action = 'Tutup saluran tersier P3A & buang genangan';
+    } else if (dr > 0.15) {
+      days = '5–7 hari'; action = 'Tutup saluran tersier P3A';
+    } else if (dr > 0.05) {
+      days = '3–5 hari'; action = 'Tutup saluran tersier P3A';
+    }
+    return {
+      days,
+      headline: `${action}; perkiraan cek ulang ${days} (bila tanpa hujan).`,
+      note: 'Perkiraan empiris (dipengaruhi rembesan lateral & muka air tanah) — wajib cek ulang dengan penetrometer.',
+    };
+  }
+
+  // Seed sample CTF map for B-07 and B-01 so Tab 4 looks immediately informative
+  function makeCtfPreset(mode) {
+    const arr = new Array(CTF_COLS * CTF_ROWS).fill(0);
+    if (mode === 'fixed') {
+      for (let r = 0; r < CTF_ROWS; r++) {
+        for (const c of FIXED_LANES) arr[r * CTF_COLS + c] = r === 0 ? 3 : 2;
+      }
+      for (let c = 0; c < CTF_COLS; c++) if (c >= 1 && c <= 7) arr[c] = Math.max(arr[c], 1);
+    } else if (mode === 'random') {
+      for (let i = 0; i < arr.length; i++) {
+        const v = (i * 17 + 7) % 11;
+        arr[i] = v < 3 ? 0 : v < 6 ? 1 : v < 9 ? 2 : 3;
+      }
+    }
+    return arr;
+  }
+  if (!ctfMaps['B-07']) ctfMaps['B-07'] = makeCtfPreset('fixed');
+  if (!ctfMaps['B-04']) ctfMaps['B-04'] = makeCtfPreset('random');
+
+  function toast(msg) {
+    const el = $('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toast._t);
+    toast._t = setTimeout(() => el.classList.remove('show'), 2600);
+  }
+
+  function addLog(line, cls = '') {
+    const el = $('bleLog');
+    const div = document.createElement('div');
+    if (cls) div.className = cls;
+    div.textContent = line;
+    el.appendChild(div);
+    while (el.children.length > 60) el.removeChild(el.firstChild);
+    el.scrollTop = el.scrollHeight;
+  }
+
+  function markPending(reason) {
+    syncQueue.pending++;
+    save('sl2_sync', syncQueue);
+    updateSyncUI();
+    if (reason) addLog(`# LOKAL: ${reason}`, 'ok');
+  }
+
+  // -------------------- Decision Logic (Desain Sistem §4 + Dua Zona Anti-False-Green) --------------------
+  const LV = ['HIJAU', 'KUNING', 'MERAH'];
+  function classify(h) {
+    const r = h.air / par.pl;
+    const ciPan = Number.isFinite(h.ciPan) ? h.ciPan : 1.1;
+    const panCrit = par.ciPan ?? 0.80;
+    const hitFlood = Boolean(h.genang || h.amb > par.amb);
+    const hitWet = !hitFlood && r > 1.0;
+    const hitSoft = !hitFlood && h.ci < par.ciKritis;
+    const hitPanWeak = !hitFlood && ciPan < panCrit;
+    const falseGreen = !hitFlood && !hitWet && !hitSoft && r < 0.9 && hitPanWeak;
+    const hitEdge = !hitFlood && !hitWet && !hitSoft && !hitPanWeak && r >= 0.9 && r <= 1.0;
+
+    let lv = 0;
+    if (hitFlood || hitWet || hitSoft) lv = 2;
+    else if (falseGreen) lv = 2; // Permukaan kering (crusting) tapi tapak/subsoil 15–30 cm masih plastis/lunak!
+    else if (hitEdge) lv = 1;
+
+    const hitRain = par.hujan > 10;
+    const baseLv = lv;
+    if (hitRain && lv < 2) lv++;
+
+    const emergency = lv === 2 && h.masak > 5;
+    let act = 'Panen diprioritaskan · Diskon Petak Kering UPJA 8%';
+    if (lv === 1) act = 'Panen di jalur tetap, bongkar gabah di tepi petak';
+    if (lv === 2) {
+      act = emergency
+        ? 'PANEN DARURAT lewat masak > 5 hari: wajib di jalur tetap + tarif risiko becek'
+        : falseGreen
+          ? 'KERING SEMU (bawah 15–30 cm masih lembek · False Green): tunda & keringkan lanjutan via Mitra Cai'
+          : 'Keringkan petak 7–10 hari melalui Mitra Cai (P3A), geser panen beberapa hari';
+    }
+    if (hitRain && lv > baseLv) act += ' · Hujan > 10 mm: wajib cek ulang';
+
+    const rules = [
+      {label: `Tergenang / amblesan > ${fmt(par.amb, 1)} cm`, val: h.genang ? 'Tergenang' : `${fmt(h.amb, 1)} cm`, hit: hitFlood, tag: 'MERAH'},
+      {label: 'Rasio kadar air r = θ / θ<sub>PL</sub> > 1,0', val: `r = ${fmt(r, 2)}`, hit: hitWet, tag: 'MERAH'},
+      {label: `Zona 1 · CI 0–15 cm < ${fmt(par.ciKritis, 2)} MPa`, val: `${fmt(h.ci, 2)} MPa`, hit: hitSoft, tag: 'MERAH'},
+      {label: `Zona 2 · Puncak CI 15–30 cm < ${fmt(panCrit, 2)} MPa`, val: `${fmt(ciPan, 2)} MPa`, hit: hitPanWeak, tag: falseGreen ? 'KERING SEMU' : 'MERAH'},
+      {label: 'Rasio kadar air 0,9 ≤ r ≤ 1,0', val: `r = ${fmt(r, 2)}`, hit: hitEdge, tag: 'KUNING'},
+      {label: 'Prakiraan hujan BMKG 24 jam > 10 mm', val: `${par.hujan} mm`, hit: hitRain, tag: '−1 TINGKAT'},
+    ];
+    return {lv, baseLv, st: LV[lv], r, ciPan, act, emergency, falseGreen, rules, hitRain};
+  }
+
+  // -------------------- CI Profile Generator (consistent with soil.js) --------------------
+  function makeCurve(baseCi, r, spread = 1) {
+    const sstep = (a, b, x) => { const u = Math.min(1, Math.max(0, (x - a) / (b - a))); return u * u * (3 - 2 * u); };
+    const arr = [];
+    for (let z = 0; z <= 40; z++) {
+      const top = Math.max(0.06, baseCi * (0.78 + 0.025 * z));
+      const pan = (1.15 + 0.65 * Math.exp(-(((z - 25) / 3.3) ** 2))) * Math.exp(-1.6 * (r - 0.9));
+      const low = (0.95 + 0.006 * (z - 28.8)) * Math.exp(-1.2 * (r - 0.9));
+      const a = top + (pan - top) * sstep(15, 19.5, z);
+      const v = spread * (a + (low - a) * sstep(28.4, 30.6, z)) * (0.94 + Math.random() * 0.12);
+      arr.push(Math.max(0.03, Math.min(3.85, v)));
+    }
+    return arr;
+  }
+
+  function drawProfile(plotId) {
+    const svg = $('prof');
+    const W = 380, X0 = 44, X1 = 356, Y0 = 20, Y1 = 232, MAX = 4.0;
+    const cx = ci => X0 + (Math.min(MAX, ci) / MAX) * (X1 - X0);
+    const cy = z => Y0 + (z / 40) * (Y1 - Y0);
+
+    let g = '';
+    // Soil layer bands (matching penampang_tanah.png)
+    const layers = [
+      {z0:0, z1:15, col:'rgba(160,126,84,.12)', lbl:'Lapisan olah (0–15 cm)'},
+      {z0:15, z1:19.5, col:'rgba(140,104,64,.17)', lbl:'Peralihan'},
+      {z0:19.5, z1:28.8, col:'rgba(90,60,30,.24)', lbl:'Zona tapak bajak (~15–30 cm)'},
+      {z0:28.8, z1:40, col:'rgba(170,145,105,.10)', lbl:'Subsoil (>30 cm)'},
+    ];
+    for (const L of layers) {
+      g += `<rect x="${X0}" y="${cy(L.z0)}" width="${X1 - X0}" height="${cy(L.z1) - cy(L.z0)}" fill="${L.col}"/>`;
+      g += `<text x="${X1 - 5}" y="${cy((L.z0 + L.z1) / 2) + 3}" text-anchor="end" font-size="8.5" fill="var(--muted)">${L.lbl}</text>`;
+    }
+    // Grid & axes
+    for (let m = 0; m <= 4; m++) {
+      const x = cx(m);
+      g += `<line x1="${x}" y1="${Y0}" x2="${x}" y2="${Y1}" stroke="var(--line)" stroke-width="0.8"/>`;
+      g += `<text x="${x}" y="${Y1 + 14}" text-anchor="middle" font-size="9.5" fill="var(--muted)">${m}</text>`;
+    }
+    for (let z = 0; z <= 40; z += 10) {
+      const y = cy(z);
+      g += `<line x1="${X0}" y1="${y}" x2="${X1}" y2="${y}" stroke="var(--line)" stroke-width="0.7" opacity=".7"/>`;
+      g += `<text x="${X0 - 6}" y="${y + 3}" text-anchor="end" font-size="9.5" fill="var(--muted)">${z} cm</text>`;
+    }
+    // Critical CI (0-15 cm), Zona 2 Anti-False-Green (15-30 cm), and 48 kgf load cell safety limit
+    const panCrit = par.ciPan ?? 0.80;
+    g += `<line x1="${cx(par.ciKritis)}" y1="${cy(0)}" x2="${cx(par.ciKritis)}" y2="${cy(15)}" stroke="var(--red)" stroke-width="1.6" stroke-dasharray="4 2"/>`;
+    g += `<line x1="${cx(panCrit)}" y1="${cy(15)}" x2="${cx(panCrit)}" y2="${cy(30)}" stroke="#d49b0f" stroke-width="1.6" stroke-dasharray="4 2"/>`;
+    g += `<line x1="${cx(MAX_SAFE_MPA)}" y1="${Y0}" x2="${cx(MAX_SAFE_MPA)}" y2="${Y1}" stroke="var(--ink)" stroke-width="1.2" stroke-dasharray="2 3" opacity=".5"/>`;
+    g += `<line x1="${X0}" y1="${Y0}" x2="${X0}" y2="${Y1}" stroke="var(--ink)" stroke-width="1.2"/>`;
+    g += `<line x1="${X0}" y1="${Y0}" x2="${X1}" y2="${Y0}" stroke="var(--ink)" stroke-width="1.2"/>`;
+    g += `<text x="${(X0 + X1) / 2}" y="${Y1 + 28}" text-anchor="middle" font-size="9.5" fill="var(--muted)">Tahanan Penetrasi CI (MPa) →</text>`;
+
+    const list = profiles[plotId] || [];
+    if (list.length) {
+      list.forEach((curve, idx) => {
+        const pts = curve.map((v, d) => `${cx(v).toFixed(1)},${cy(d).toFixed(1)}`).join(' ');
+        g += `<polyline fill="none" stroke="var(--muted)" stroke-width="1.2" opacity=".55" points="${pts}"/>`;
+        if (idx === list.length - 1 && list.length === 1) {
+          g += `<polyline class="ci-mean" fill="none" stroke="var(--accent)" stroke-width="2.2" points="${pts}"/>`;
+        }
+      });
+      if (list.length >= 2) {
+        const mean = Array.from({length: 41}, (_, d) => list.reduce((s, c) => s + (c[d] ?? 0), 0) / list.length);
+        const pts = mean.map((v, d) => `${cx(v).toFixed(1)},${cy(d).toFixed(1)}`).join(' ');
+        g += `<polyline class="ci-mean" fill="none" stroke="var(--accent)" stroke-width="2.4" stroke-linejoin="round" points="${pts}"/>`;
+      }
+    } else {
+      g += `<text x="${(X0 + X1) / 2}" y="${(Y0 + Y1) / 2}" text-anchor="middle" font-size="10.5" fill="var(--muted)">Tekan "Simulasi 5 Titik BLE" atau "+1 Titik"</text>`;
+    }
+    svg.innerHTML = g;
+  }
+
+  // -------------------- Tab 1: Form & Evaluation --------------------
+  function currentPlot() { return H[Number($('selH').value) || 0]; }
+
+  function renderWDots(count, activeIdx = -1) {
+    $('wDots').innerHTML = [0, 1, 2, 3, 4].map(i => {
+      const cls = i === activeIdx ? 'w-dot active' : i < count ? 'w-dot done' : 'w-dot';
+      return `<div class="${cls}">${i + 1}</div>`;
+    }).join('');
+    $('wSub').textContent = count >= 3
+      ? `${count}/5 titik tercatat · Status siap difinalisasi (≥ 3 titik)`
+      : `${count}/5 titik tercatat · Perlu minimal 3 titik pola W`;
+  }
+
+  function renderDecision(h) {
+    const c = classify(h);
+    const op = getOpGuidance(h, c);
+    const retest = getRetestWindow(h, c);
+    $('rRatioBadge').innerHTML = `r = ${fmt(c.r, 2)} · θ<sub>PL</sub> ${fmt(par.pl, 0)}%`;
+    $('legCi').textContent = fmt(par.ciKritis, 2);
+    if ($('legPan')) $('legPan').textContent = fmt(par.ciPan ?? 0.80, 2);
+    $('hasil').innerHTML = `
+      <div class="status-banner ${c.st}">
+        <h3><span class="pill ${c.st}">${c.st}</span> Blok ${h.id} <small class="mono" style="margin-left:auto">${fmt(h.luas, 1)} ha</small></h3>
+        <p>${c.act}</p>
+        ${h.redHist >= 2 ? `<small style="display:block;margin-top:4px;font-weight:700">★ Riwayat ${h.redHist}× merah: prioritaskan pengembalian jerami &amp; pupuk organik bersubsidi.</small>` : ''}
+      </div>`;
+    $('opBox').innerHTML = `
+      <div class="op-head">
+        <b>Instruksi Operator · Profil Combine</b>
+        <div class="seg-group" role="group" aria-label="Profil Tipe Combine">
+          ${Object.entries(COMBINE_PROFILES).map(([k, v]) => `<button type="button" class="seg-btn ${combineType === k ? 'on' : ''}" data-comb="${k}">${v.short}</button>`).join('')}
+        </div>
+      </div>
+      <p class="op-rule"><b>Aturan Operasi (${op.combineLabel}):</b> ${op.rule}</p>
+      <small style="display:block;margin-top:3px">Batas aman empiris (kalibrasi lokal) · Batas isi tangki gabah: <b class="mono">${op.tank}</b>.</small>
+      ${retest ? `<div class="retest-box"><b>Jadwal Cek Ulang (${retest.days}):</b> ${retest.headline}<br><small>${retest.note}</small></div>` : ''}
+      <div class="op-actions">
+        <button type="button" class="btn accent sm" id="btnOpenCabFromDec">Buka Mode Kabin</button>
+        <button type="button" class="btn alt sm" id="btnOpenProofFromDec">Kartu Bukti Uji Lahan (WA)</button>
+      </div>`;
+    $('opBox').querySelectorAll('[data-comb]').forEach(b => {
+      b.onclick = () => {
+        combineType = b.dataset.comb;
+        save('sl2_combine', combineType);
+        renderDecision(readDraftFromForm());
+        if ($('cabOverlay').classList.contains('open')) renderCabMode();
+      };
+    });
+    $('btnOpenCabFromDec').onclick = () => openCabMode(Number($('selH').value) || 0);
+    $('btnOpenProofFromDec').onclick = () => openProofModal(readDraftFromForm());
+
+    $('ruleList').innerHTML = c.rules.map(r => `
+      <li class="${r.hit ? 'hit' : ''}">
+        <span>${r.label}</span>
+        <span class="mono" style="display:flex;align-items:center;gap:6px">
+          <span>${r.val}</span>
+          <span class="r-tag ${r.hit ? (r.tag === 'KUNING' ? 'KUNING' : r.tag === '−1 TINGKAT' ? 'BIRU' : 'MERAH') : ''}" style="${r.hit ? '' : 'opacity:.45'}">${r.tag}</span>
+        </span>
+      </li>`).join('');
+  }
+
+  function showForm(idx) {
+    const h = H[idx] || H[0];
+    $('selH').value = String(idx);
+    $('inLuas').value = h.luas;
+    $('inAir').value = h.air;
+    $('inCI').value = h.ci;
+    $('inPan').value = Number.isFinite(h.ciPan) ? h.ciPan : 1.15;
+    $('inAmb').value = h.amb;
+    $('inMasak').value = h.masak;
+    $('inGenang').checked = h.genang;
+    $('gpsTag').textContent = `GPS: ${h.gps || '−6,434, 108,079'}`;
+    if (!profiles[h.id]) {
+      const r = h.air / par.pl;
+      profiles[h.id] = h.pts > 0 ? Array.from({length: h.pts}, (_, k) => makeCurve(h.ci, r, 0.94 + k * 0.03)) : [];
+    }
+    renderWDots(profiles[h.id].length);
+    renderDecision(h);
+    drawProfile(h.id);
+  }
+
+  function readDraftFromForm() {
+    const h = currentPlot();
+    return {
+      ...h,
+      luas: Math.max(0.1, Number($('inLuas').value) || h.luas),
+      air: Math.max(0, Number($('inAir').value) || 0),
+      ci: Math.max(0, Number($('inCI').value) || 0),
+      ciPan: Math.max(0, Number($('inPan').value) || 0),
+      amb: Math.max(0, Number($('inAmb').value) || 0),
+      masak: Math.max(0, Number($('inMasak').value) || 0),
+      genang: $('inGenang').checked,
+    };
+  }
+
+  function recordOneSimulatedPoint(h, pointIndex) {
+    const baseAir = Math.max(15, Number($('inAir').value) || h.air);
+    const airSample = +(baseAir + (Math.random() * 1.6 - 0.8)).toFixed(1);
+    const r = airSample / par.pl;
+    const baseCi = Math.max(0.08, Number($('inCI').value) || h.ci || 0.42);
+    const curve = makeCurve(baseCi, r, 0.95 + Math.random() * 0.10);
+    profiles[h.id] = profiles[h.id] || [];
+    if (profiles[h.id].length >= 5) profiles[h.id] = [];
+    profiles[h.id].push(curve);
+
+    const moistIdx = Math.min(100, Math.max(0, (airSample / 55) * 100)).toFixed(1);
+    const avgCi15 = profiles[h.id].map(c => c.slice(0, 16).reduce((a, b) => a + b, 0) / 16).reduce((a, b) => a + b, 0) / profiles[h.id].length;
+    const peakPan = profiles[h.id].map(c => Math.max(...c.slice(15, 31))).reduce((a, b) => a + b, 0) / profiles[h.id].length;
+
+    addLog(`MULAI,${pointIndex},kadar_air_indeks,${moistIdx},z0_cm,62.0`);
+    for (const d of [0, 10, 15, 20, 25, 30, 40]) {
+      addLog(`${pointIndex},${d},${curve[d].toFixed(3)},${moistIdx}`);
+    }
+    addLog(`SELESAI,${pointIndex},ci15,${avgCi15.toFixed(3)},ciPan,${peakPan.toFixed(3)}  # LED RGB + buzzer`, 'ok');
+
+    $('inCI').value = avgCi15.toFixed(2);
+    $('inPan').value = peakPan.toFixed(2);
+    $('inAir').value = airSample.toFixed(1);
+    renderWDots(profiles[h.id].length);
+    drawProfile(h.id);
+    renderDecision(readDraftFromForm());
+  }
+
+  function simulate5Points() {
+    clearInterval(simTimer);
+    const h = currentPlot();
+    profiles[h.id] = [];
+    let step = 0;
+    $('btnSim5').disabled = true;
+    addLog(`# Memulai pengukuran 5 titik pola W (${h.id})...`, 'ok');
+    simTimer = setInterval(() => {
+      step++;
+      renderWDots(step - 1, step - 1);
+      recordOneSimulatedPoint(h, step);
+      if (step >= 5) {
+        clearInterval(simTimer);
+        $('btnSim5').disabled = false;
+        toast(`5 titik pola W (${h.id}) selesai diterima via BLE`);
+      }
+    }, 280);
+  }
+
+  function simulateOverload() {
+    const h = currentPlot();
+    const pt = (profiles[h.id]?.length || 0) + 1;
+    addLog(`MULAI,${pt},kadar_air_indeks,58.2`);
+    addLog(`${pt},18,1.940,58.2`);
+    addLog(`${pt},23,3.580,58.2`);
+    addLog(`PERINGATAN,beban_lebih,kedalaman,24  # > 48 kgf (hentikan tekan!)`, 'warn');
+    toast('Proteksi sel beban aktif: gaya > 48 kgf di kedalaman 24 cm');
+  }
+
+  // -------------------- Real Web Bluetooth (Nordic UART) --------------------
+  let bleBuf = '';
+  let bleCurve = [];
+  async function connectBLE() {
+    if (!navigator.bluetooth) {
+      toast('Browser belum mendukung Web Bluetooth — gunakan tombol Simulasi BLE');
+      addLog('# Info: Web Bluetooth hanya aktif di Chrome/Edge (HTTPS/localhost).');
+      return;
+    }
+    try {
+      const dev = await navigator.bluetooth.requestDevice({
+        filters: [{namePrefix: 'SIAP-LINTAS'}, {services: [SERVICE_UUID]}],
+        optionalServices: [SERVICE_UUID],
+      });
+      const server = await dev.gatt.connect();
+      const svc = await server.getPrimaryService(SERVICE_UUID);
+      const tx = await svc.getCharacteristic(CHAR_TX_UUID);
+      await tx.startNotifications();
+      bleConnected = true;
+      $('bleDotTop').className = 'dot ble-on';
+      $('bleLblTop').textContent = `BLE: ${dev.name || 'SIAP-LINTAS'}`;
+      addLog(`# Terhubung ke ${dev.name || 'SIAP-LINTAS-01'} (Nordic UART)`, 'ok');
+      toast('Penetrometer SIAP LINTAS terhubung via BLE');
+      tx.addEventListener('characteristicvaluechanged', e => {
+        bleBuf += new TextDecoder().decode(e.target.value);
+        const lines = bleBuf.split(/\r?\n/);
+        bleBuf = lines.pop();
+        for (const raw of lines) {
+          const line = raw.trim();
+          if (!line) continue;
+          addLog(line, line.startsWith('PERINGATAN') ? 'warn' : line.startsWith('SELESAI') ? 'ok' : '');
+          parseBleLine(line);
+        }
+      });
+    } catch (err) {
+      toast('Koneksi BLE dibatalkan / perangkat tidak ditemukan');
+      addLog(`# BLE: ${err.message}`);
+    }
+  }
+
+  function parseBleLine(line) {
+    const h = currentPlot();
+    if (line.startsWith('#SYNC_')) {
+      toast(line === '#SYNC_MULAI' ? 'Menyinkronkan buffer LittleFS ESP32...' : 'Buffer luring ESP32 selesai disinkronkan');
+      return;
+    }
+    const parts = line.split(',');
+    if (parts[0] === 'MULAI') {
+      bleCurve = new Array(41).fill(0);
+      const idxVal = Number(parts[3]);
+      if (Number.isFinite(idxVal)) {
+        // Konversi indeks kadar air (0–100%) ke kadar air volumetrik (% vol., kalibrasi thetaSat = 55%)
+        const thetaPct = (idxVal / 100) * 55;
+        $('inAir').value = thetaPct.toFixed(1);
+      }
+    } else if (parts[0] === 'SELESAI') {
+      profiles[h.id] = profiles[h.id] || [];
+      if (profiles[h.id].length >= 5) profiles[h.id] = [];
+      profiles[h.id].push(bleCurve.slice());
+      const avgCi = profiles[h.id].map(c => c.slice(0, 16).reduce((a, b) => a + b, 0) / 16).reduce((a, b) => a + b, 0) / profiles[h.id].length;
+      const peakPan = profiles[h.id].map(c => Math.max(...c.slice(15, 31))).reduce((a, b) => a + b, 0) / profiles[h.id].length;
+      $('inCI').value = avgCi.toFixed(2);
+      $('inPan').value = peakPan.toFixed(2);
+      renderWDots(profiles[h.id].length);
+      drawProfile(h.id);
+      renderDecision(readDraftFromForm());
+    } else if (parts[0] === 'PERINGATAN') {
+      toast('PERINGATAN beban lebih > 48 kgf dari alat!');
+    } else if (parts.length >= 4 && !Number.isNaN(Number(parts[1]))) {
+      const d = Number(parts[1]);
+      const ci = Number(parts[2]);
+      const idxVal = Number(parts[3]);
+      if (d >= 0 && d <= 40) bleCurve[d] = ci;
+      if (Number.isFinite(idxVal) && d === 0) $('inAir').value = ((idxVal / 100) * 55).toFixed(1);
+    }
+  }
+
+  // -------------------- Tab 2 & 3: Status, BMKG, P3A, Queue --------------------
+  function renderStatusAndQueue() {
+    const items = H.map((h, i) => ({h, i, c: classify(h)}));
+    const nGreen = items.filter(x => x.c.lv === 0).length;
+    const nYellow = items.filter(x => x.c.lv === 1).length;
+    const nRed = items.filter(x => x.c.lv === 2).length;
+    const totalHa = H.reduce((s, h) => s + h.luas, 0);
+    const readyHa = items.filter(x => x.c.lv < 2 || x.c.emergency).reduce((s, x) => s + x.h.luas, 0);
+    const doneHa = items.filter(x => x.h.done).reduce((s, x) => s + x.h.luas, 0);
+
+    $('bRed').textContent = String(nRed);
+    $('bQueue').textContent = String(items.filter(x => !x.h.done).length);
+
+    $('kpiGrid').innerHTML = `
+      <div class="kpi"><div class="k-lbl">Total Hamparan</div><div class="k-val">${fmt(totalHa, 1)} ha</div><div class="k-sub">${H.length} petak terdata</div></div>
+      <div class="kpi"><div class="k-lbl">Hijau / Kuning</div><div class="k-val" style="color:var(--green)">${nGreen} / ${nYellow}</div><div class="k-sub">${fmt(readyHa, 1)} ha layak panen</div></div>
+      <div class="kpi"><div class="k-lbl">Status Merah</div><div class="k-val" style="color:var(--red)">${nRed} petak</div><div class="k-sub">Tunda &amp; keringkan P3A</div></div>
+      <div class="kpi"><div class="k-lbl">Selesai Dipanen</div><div class="k-val">${fmt(doneHa, 1)} ha</div><div class="k-sub">${items.filter(x => x.h.done).length} dari ${H.length} blok</div></div>
+    `;
+
+    $('grid').innerHTML = items.map(({h, i, c}) => `
+      <button class="tile ${c.st}" data-i="${i}">
+        <div class="t-top">
+          <span class="t-id">${h.id}</span>
+          <span class="t-badges">${h.done ? '<span class="t-done">SELESAI</span>' : ''}<span class="t-st">${c.st}</span></span>
+        </div>
+        <div class="t-meta">r=${fmt(c.r, 2)} · CI ${fmt(h.ci, 2)}</div>
+        <div class="t-tag">${fmt(h.luas, 1)} ha · masak +${h.masak} hr${h.redHist >= 2 ? ' · ★ Organik' : ''}</div>
+      </button>`).join('');
+
+    // BMKG Card
+    const rainWarn = par.hujan > 10;
+    $('bmkgCard').innerHTML = `
+      <div class="card-head">
+        <h2 class="card-title"><i></i>Prakiraan Hujan BMKG (24 Jam)</h2>
+        <span class="pill ${rainWarn ? 'MERAH' : 'BIRU'}">${par.hujan} mm</span>
+      </div>
+      <p style="margin:0 0 10px;font-size:13.5px">${rainWarn
+        ? '<b>Peringatan hujan &gt; 10 mm:</b> status seluruh hamparan diturunkan 1 tingkat otomatis (Hijau→Kuning, Kuning→Merah). Lakukan ukur ulang sebelum combine masuk.'
+        : 'Curah hujan di bawah ambang 10 mm — status kelayakan lintas menggunakan hasil pengukuran lapangan.'}</p>
+      <div class="btn-row" style="margin-top:0">
+        <button class="btn alt sm" id="qRainDry">Cerah (4 mm)</button>
+        <button class="btn alt sm" id="qRainNorm">Normal (6 mm)</button>
+        <button class="btn danger sm" id="qRainHeavy">Hujan Deras (18 mm)</button>
+      </div>`;
+    $('qRainDry').onclick = () => setRain(4);
+    $('qRainNorm').onclick = () => setRain(6);
+    $('qRainHeavy').onclick = () => setRain(18);
+
+    // P3A Drying + Traffic shortcut card
+    const redPlots = items.filter(x => x.c.lv === 2);
+    const recheckDate = new Date(Date.now() + 7 * 86400000).toLocaleDateString('id-ID', {day:'numeric', month:'short'});
+    $('p3aCard').innerHTML = `
+      <div class="card-head">
+        <h2 class="card-title"><i></i>Tindak Lanjut P3A &amp; Jalur Tetap</h2>
+      </div>
+      ${redPlots.length ? redPlots.map(({h, c}) => {
+        const rt = getRetestWindow(h, c);
+        return `
+        <div style="padding:8px 10px;border-radius:8px;margin-bottom:6px;font-size:13px" class="MERAH">
+          <b>${h.id}</b> (${h.genang ? 'tergenang' : `r = ${fmt(c.r, 2)}`}) — ${c.emergency
+            ? 'Lewat masak &gt; 5 hari: <b>panen darurat di jalur tetap (tangki maks. 40%)</b>.'
+            : `Jadwal cek ulang <b>${rt ? rt.days : '7–10 hari'}</b> via P3A (bila tanpa hujan).`}
+        </div>`;
+      }).join('') : '<p class="muted" style="margin:0 0 8px;font-size:13px">Tidak ada petak berstatus MERAH saat ini.</p>'}
+      <div class="btn-row" style="margin-top:6px">
+        <button class="btn accent" id="btnWarnH14">Salin Peringatan Tutup Air H-14 (Mitra Cai)</button>
+        <button class="btn alt" id="btnGoCtf">Peta Jalur 10 × 10 m →</button>
+      </div>`;
+    $('btnGoCtf').onclick = () => switchTab('jalur');
+    $('btnWarnH14').onclick = () => {
+      const targets = redPlots.length ? redPlots.map(x => x.h.id).join(', ') : 'semua blok rencana panen H-14';
+      const msg = `*PERINGATAN PROAKTIF TUTUP AIR H-14 (SIAP LINTAS — DI RENTANG)*\nYth. Pengurus Mitra Cai (P3A) & UPJA:\nMohon penutupan pintu tersier mulai hari ini (7–10 hari sebelum panen) untuk blok basah/merah: ${targets}. Hujan BMKG 24 jam: ${par.hujan} mm. Blok yang kering tepat waktu (HIJAU) memperoleh prioritas antrean & diskon tarif panen UPJA 8%.`;
+      if (navigator.clipboard?.writeText) navigator.clipboard.writeText(msg).then(() => toast('Pesan H-14 Mitra Cai disalin — siap kirim ke WhatsApp')).catch(() => toast('Pesan H-14 Mitra Cai siap (salin dari log BLE)'));
+      else toast('Pesan H-14 Mitra Cai siap dikirim');
+      addLog('# Peringatan Tutup Air H-14 Mitra Cai disalin', 'ok');
+    };
+
+    // Queue Tab
+    const sorted = items.slice().sort((a, b) => {
+      if (a.h.done !== b.h.done) return a.h.done ? 1 : -1;
+      if (a.c.lv !== b.c.lv) return a.c.lv - b.c.lv;
+      return b.h.masak - a.h.masak;
+    });
+    const filtered = sorted.filter(x => {
+      if (qFilter === 'ready') return x.c.lv < 2 || x.c.emergency;
+      if (qFilter === 'hold') return x.c.lv === 2 && !x.c.emergency;
+      return true;
+    });
+    $('queue').innerHTML = filtered.length ? filtered.map((o, idx) => `
+      <div class="q-item ${o.c.st} ${o.h.done ? 'done-row' : ''}">
+        <div class="q-rank">${idx + 1}</div>
+        <div class="q-body">
+          <div class="q-head">
+            <b>${o.h.id}</b>
+            <span class="pill ${o.c.st}">${o.c.st}</span>
+            ${o.c.lv === 0 ? '<span class="pill HIJAU">DISKON PETAK KERING −8%</span>' : ''}
+            ${o.c.emergency ? '<span class="pill KUNING">PANEN DARURAT · TARIF RISIKO BECEK</span>' : ''}
+            ${o.c.falseGreen ? '<span class="pill MERAH">KERING SEMU</span>' : ''}
+            <small class="mono">${fmt(o.h.luas, 1)} ha · masak +${o.h.masak} hari</small>
+          </div>
+          <div class="q-act">${o.c.act}</div>
+        </div>
+        <div class="q-right">
+          <button class="btn alt sm" data-done="${o.i}">${o.h.done ? 'Batal' : 'Selesai'}</button>
+        </div>
+      </div>`).join('') : '<p class="muted" style="margin:8px 0">Tidak ada petak pada filter ini.</p>';
+
+    $('queue').querySelectorAll('[data-done]').forEach(b => {
+      b.onclick = () => {
+        const i = Number(b.dataset.done);
+        H[i].done = !H[i].done;
+        save('sl2_h', H);
+        markPending(`Status panen ${H[i].id}: ${H[i].done ? 'selesai' : 'belum'}`);
+        renderStatusAndQueue();
+      };
+    });
+
+    const avoidBog = redPlots.filter(x => !x.c.emergency).length;
+    $('upjaSummary').innerHTML = `
+      <div class="card-head"><h2 class="card-title"><i></i>Ringkasan Operasional Operator</h2></div>
+      <div class="row2">
+        <div style="padding:10px;border-radius:8px;background:var(--bg)">
+          <small>Siap dipanen hari ini</small>
+          <div class="mono" style="font-size:20px;font-weight:800;margin-top:2px">${fmt(readyHa, 1)} ha</div>
+        </div>
+        <div style="padding:10px;border-radius:8px;background:var(--bg)">
+          <small>Potensi terperosok dicegah</small>
+          <div class="mono" style="font-size:20px;font-weight:800;margin-top:2px;color:var(--green)">${avoidBog} blok</div>
+        </div>
+      </div>
+      <p class="muted" style="font-size:12.5px;margin:10px 0 0">Beban investasi alat sekitar <b>Rp10.000/ha</b> pada musim pertama (Rp1 juta/unit, skala layanan 100 ha/unit) ditambah biaya operasional sekitar <b>Rp38.000/ha/musim</b>, untuk mencegah mesin macet dan pemadatan bawah tapak bajak.</p>`;
+  }
+
+  function setRain(mm) {
+    par.hujan = mm;
+    $('pHujan').value = mm;
+    save('sl2_par', par);
+    markPending(`Update BMKG hujan 24 jam: ${mm} mm`);
+    renderStatusAndQueue();
+    renderDecision(readDraftFromForm());
+    toast(`Prakiraan hujan BMKG diatur ke ${mm} mm`);
+  }
+
+  // -------------------- Tab 4: Controlled Traffic 10x10 m Map --------------------
+  function getCtf(plotId) {
+    if (!ctfMaps[plotId]) ctfMaps[plotId] = new Array(CTF_COLS * CTF_ROWS).fill(0);
+    return ctfMaps[plotId];
+  }
+
+  function renderCtf() {
+    const plotId = $('selCtfPlot').value || H[0].id;
+    const arr = getCtf(plotId);
+    $('ctfGrid').innerHTML = arr.map((v, i) => {
+      const col = i % CTF_COLS, row = Math.floor(i / CTF_COLS);
+      const cls = ['c0', 'c1', 'c2', 'c3'][Math.min(3, v)];
+      const lane = FIXED_LANES.has(col) ? ' lane' : '';
+      const unload = row === 0 && UNLOAD_CELLS.has(col) ? ' unload' : '';
+      return `<div class="ctf-cell ${cls}${lane}${unload}" data-ci="${i}" title="Sel (${col + 1},${row + 1}) 10×10 m: ${v}× lintasan${unload ? ' · Bongkar tepi' : ''}">${v || '·'}</div>`;
+    }).join('');
+
+    const trafficked = arr.filter(v => v > 0).length;
+    const heavy = arr.filter(v => v >= 3).length;
+    const pct = Math.round((trafficked / arr.length) * 100);
+    const rootFree = 100 - pct;
+    $('ctfStats').innerHTML = `
+      <div><small>Area terinjak track</small><div class="mono" style="font-size:19px;font-weight:800;color:${pct > 45 ? 'var(--red)' : 'var(--green)'}">${pct}%</div></div>
+      <div><small>Zona akar bebas injakan</small><div class="mono" style="font-size:19px;font-weight:800;color:var(--green)">${rootFree}%</div></div>
+      <div><small>Sel padat (≥ 3× lintasan)</small><div class="mono" style="font-size:16px;font-weight:800">${heavy} / ${arr.length} sel</div></div>
+      <div><small>Ukuran sel grid</small><div class="mono" style="font-size:16px;font-weight:800">10 × 10 m</div></div>
+    `;
+  }
+
+  // -------------------- Sync & CSV Export --------------------
+  function updateSyncUI() {
+    const online = navigator.onLine !== false;
+    $('netDot').className = online ? 'dot' : 'dot off';
+    $('syncLblTop').textContent = syncQueue.pending
+      ? `${online ? 'Siap sinkron' : 'Luring'} · ${syncQueue.pending} belum terkirim`
+      : `${online ? 'Siap sinkron' : 'Luring'} · Tersimpan`;
+    $('syncBadge').textContent = syncQueue.pending ? `${syncQueue.pending} Belum Terkirim` : 'Semua Tersimpan';
+    $('syncBadge').className = `pill ${syncQueue.pending ? 'KUNING' : 'HIJAU'}`;
+    $('syncInfo').textContent = `Mode perangkat: ${online ? 'Daring (siap kirim)' : 'Luring (simpan di ponsel)'} | Belum terkirim: ${syncQueue.pending} | Sinkron terakhir: ${syncQueue.lastSync}`;
+  }
+
+  function exportCSV() {
+    const rows = [['blok', 'luas_ha', 'kadar_air_pct', 'theta_PL', 'rasio_r', 'CI_0_15_MPa', 'amblesan_cm', 'tergenang', 'masak_hari', 'hujan_24j_mm', 'status', 'selesai_panen', 'gps']];
+    for (const h of H) {
+      const c = classify(h);
+      rows.push([h.id, h.luas, h.air, par.pl, c.r.toFixed(3), h.ci, h.amb, h.genang ? 'YA' : 'TIDAK', h.masak, par.hujan, c.st, h.done ? 'YA' : 'BELUM', `"${h.gps || ''}"`]);
+    }
+    const blob = new Blob([rows.map(r => r.join(',')).join('\n')], {type: 'text/csv;charset=utf-8'});
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `siap-lintas-hamparan-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    toast('Berkas CSV data hamparan berhasil diunduh');
+  }
+
+  // -------------------- Tab 5: Indramayu Feasibility Study --------------------
+  const rp = n => 'Rp' + Math.round(n).toLocaleString('id-ID');
+  let activeSeason = 'mt2';
+
+  function renderFeasibility() {
+    const ha = Math.max(10, Number($('fHa').value) || 100);
+    const cost = Math.max(100000, Number($('fCost').value) || 1000000);
+    const yld = Math.max(1, Number($('fYield').value) || 6.0);
+    const price = Math.max(1000, Number($('fPrice').value) || 6500);
+    const riskPct = Math.max(0, Math.min(100, Number($('fRisk').value) || 30));
+    const savePct = Math.max(0, Math.min(34, Number($('fSave').value) || 1.0));
+    const bogCount = Math.max(0, Number($('fBog').value) || 2);
+
+    const opsPerHa = Math.max(0, Number($('fOps').value) || 0);
+    const costPerHa = cost / ha;
+    const opsCost = opsPerHa * ha;
+    const revPerHa = yld * 1000 * price;
+    const riskHa = ha * (riskPct / 100);
+    const yieldBenefit = riskHa * (savePct / 100) * revPerHa;
+    const bogBenefit = bogCount * 600000; // estimasi konservatif biaya evakuasi + waktu henti + solar boros
+    const totalBenefit = yieldBenefit + bogBenefit;
+    const netBenefit = totalBenefit - cost - opsCost;
+    const bcRatio = totalBenefit / cost;              // terhadap biaya alat (seperti di esai: > 11×)
+    const bcOps = opsCost > 0 ? yieldBenefit / opsCost : 0; // manfaat hasil terhadap biaya operasional (esai: > 3×)
+    const breakEvenPct = riskHa > 0 ? ((cost + opsCost) / (riskHa * revPerHa)) * 100 : 0; // termasuk biaya operasional
+
+    $('feKpi').innerHTML = `
+      <div class="kpi"><div class="k-lbl">Biaya Alat per Hektare</div><div class="k-val">${rp(costPerHa)}</div><div class="k-sub">Investasi Th. 1 · + operasional ${rp(opsPerHa)}/ha/musim</div></div>
+      <div class="kpi"><div class="k-lbl">Estimasi Manfaat / Musim</div><div class="k-val" style="color:var(--green)">${rp(totalBenefit)}</div><div class="k-sub">Hasil ${rp(yieldBenefit)} + terperosok ${rp(bogBenefit)}</div></div>
+      <div class="kpi"><div class="k-lbl">Rasio Manfaat–Biaya (B/C)</div><div class="k-val" style="color:${bcRatio >= 1 ? 'var(--green)' : 'var(--red)'}">${fmt(bcRatio, 1)}×</div><div class="k-sub">terhadap biaya alat · ${fmt(bcOps, 1)}× terhadap biaya operasional</div></div>
+      <div class="kpi"><div class="k-lbl">Titik Impas Hasil</div><div class="k-val">${fmt(breakEvenPct, 2)}%</div><div class="k-sub">Termasuk biaya operasional · di ${fmt(riskHa, 0)} ha basah</div></div>
+    `;
+
+    const items = H.map(h => classify(h));
+    const nG = items.filter(c => c.lv === 0).length;
+    const nY = items.filter(c => c.lv === 1).length;
+    const nR = items.filter(c => c.lv === 2).length;
+    const seasonNames = {
+      mt1: 'MT I — Rendeng (Musim Hujan, BMKG 16 mm)',
+      mt2: 'MT II — Gadu (Transisi Normal, BMKG 5 mm)',
+      dry: 'Puncak Kemarau (Kering, BMKG 0 mm)',
+    };
+    $('feScenBox').innerHTML = `
+      <b>Skenario aktif:</b> ${seasonNames[activeSeason]}<br>
+      <span class="mono">Distribusi blok saat ini: <b>${nG} Hijau</b> · <b>${nY} Kuning</b> · <b>${nR} Merah</b></span><br>
+      <small>Dengan jalur tetap 10 × 10 m, luas terinjak <i>track</i> turun dari ±70% (pola acak) menjadi ±35% (≥65% zona akar bebas injakan berulang).</small>`;
+
+    $('feBreakdown').innerHTML = `
+      <div style="display:grid;gap:5px">
+        <div style="display:flex;justify-content:space-between"><span>Nilai panen kotor per hektare (${fmt(yld, 1)} t × ${rp(price)}/kg)</span><b class="mono">${rp(revPerHa)}</b></div>
+        <div style="display:flex;justify-content:space-between"><span>Luas petak basah/berisiko (${riskPct}% × ${ha} ha)</span><b class="mono">${fmt(riskHa, 1)} ha</b></div>
+        <div style="display:flex;justify-content:space-between"><span>Manfaat pencegahan kehilangan hasil (${fmt(savePct, 1)}% di petak basah)</span><b class="mono" style="color:var(--green)">${rp(yieldBenefit)}</b></div>
+        <div style="display:flex;justify-content:space-between"><span>Manfaat pencegahan combine terperosok (${bogCount} × Rp600.000)</span><b class="mono" style="color:var(--green)">${rp(bogBenefit)}</b></div>
+        <div style="display:flex;justify-content:space-between"><span>Biaya alat + kalibrasi (Th. 1)</span><b class="mono" style="color:var(--red)">−${rp(cost)}</b></div>
+        <div style="display:flex;justify-content:space-between"><span>Biaya operasional (${rp(opsPerHa)}/ha × ${ha} ha)</span><b class="mono" style="color:var(--red)">−${rp(opsCost)}</b></div>
+        <div style="display:flex;justify-content:space-between;border-top:1px solid var(--line);padding-top:5px;margin-top:3px"><span><b>Manfaat bersih (Net Benefit) Musim 1</b></span><b class="mono" style="color:${netBenefit >= 0 ? 'var(--green)' : 'var(--red)'}">${rp(netBenefit)}</b></div>
+      </div>`;
+  }
+
+  function applyIndramayuSeason(mode) {
+    activeSeason = mode;
+    const offsets = {mt1: {air:+4.5, ci:-0.12, rain:16, risk:40}, mt2: {air:0, ci:0, rain:5, risk:30}, dry: {air:-5.5, ci:+0.15, rain:0, risk:10}}[mode];
+    par.hujan = offsets.rain;
+    H = DEF_H.map((d, idx) => ({
+      ...structuredClone(d),
+      air: +(Math.max(24, Math.min(54, d.air + offsets.air))).toFixed(1),
+      ci: +(Math.max(0.10, Math.min(1.4, d.ci + offsets.ci))).toFixed(2),
+      ciPan: +(Math.max(0.45, Math.min(2.6, d.ciPan + (mode === 'mt1' ? -0.35 : mode === 'dry' ? 0.35 : 0)))).toFixed(2),
+      genang: mode === 'mt1' ? (idx === 3 || idx === 7) : mode === 'mt2' ? idx === 3 : false,
+      amb: mode === 'mt1' ? +(d.amb + 1.5).toFixed(1) : mode === 'dry' ? Math.max(0.5, +(d.amb - 1.5).toFixed(1)) : d.amb,
+    }));
+    $('fRisk').value = offsets.risk;
+    profiles = {};
+    save('sl2_par', par); save('sl2_h', H);
+    fillSelectors(); fillParForm(); showForm(0); renderStatusAndQueue(); renderFeasibility();
+    toast(`Skenario Indramayu dimuat: ${mode === 'mt1' ? 'MT I Rendeng' : mode === 'mt2' ? 'MT II Gadu' : 'Kemarau'}`);
+  }
+
+  // -------------------- Embedded 3D Simulator & Blueprint Controller --------------------
+  const EMBED_MODES = {
+    sim3d: {
+      src: '../simulator/penetrometer.html',
+      title: 'Simulator 3D Penetrometer SIAP LINTAS (Interaktif)',
+      badge: 'penetrometer.html · 100% Luring',
+    },
+    blueprint: {
+      src: '../teardown/dist/siap-lintas-teardown.html',
+      title: 'Prototipe Blueprint Teknis (Teardown Exploded-View)',
+      badge: 'siap-lintas-teardown.html · 100% Luring',
+    },
+  };
+  let embedMode = 'sim3d';
+  let embedLoadedSrc = '';
+
+  function setEmbedMode(mode, forceReload = false) {
+    embedMode = EMBED_MODES[mode] ? mode : 'sim3d';
+    const cfg = EMBED_MODES[embedMode];
+    $('btnModeSim3d').classList.toggle('accent', embedMode === 'sim3d');
+    $('btnModeSim3d').classList.toggle('alt', embedMode !== 'sim3d');
+    $('btnModeBlueprint').classList.toggle('accent', embedMode === 'blueprint');
+    $('btnModeBlueprint').classList.toggle('alt', embedMode !== 'blueprint');
+    $('simStageTitle').innerHTML = `<i></i>${cfg.title}`;
+    $('simStageBadge').textContent = cfg.badge;
+    $('btnSimExt').href = cfg.src;
+    if (forceReload || embedLoadedSrc !== cfg.src) {
+      $('sim3dFrame').src = cfg.src;
+      embedLoadedSrc = cfg.src;
+    }
+  }
+
+  // -------------------- Navigation & Bindings --------------------
+  function moveNavInk() {
+    const ink = $('navInk');
+    const active = document.querySelector('nav button[aria-selected="true"]');
+    if (!ink || !active) return;
+    ink.style.transform = `translateX(${active.offsetLeft}px) scaleX(${(active.offsetWidth / 100).toFixed(4)})`;
+  }
+  window.addEventListener('resize', moveNavInk);
+
+  function switchTab(id) {
+    document.querySelectorAll('nav button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.t === id)));
+    document.querySelectorAll('main > section').forEach(s => s.classList.toggle('on', s.id === id));
+    moveNavInk();
+    if (id === 'jalur') renderCtf();
+    if (id === 'kelayakan') renderFeasibility();
+    if (id === 'sim3d') setEmbedMode(embedMode);
+  }
+
+  function fillSelectors() {
+    const cur = $('selH').value || '0';
+    const curCtf = $('selCtfPlot').value || H[0].id;
+    $('selH').innerHTML = H.map((h, i) => `<option value="${i}">Blok ${h.id} (${fmt(h.luas, 1)} ha)</option>`).join('');
+    $('selCtfPlot').innerHTML = H.map(h => `<option value="${h.id}">Blok ${h.id}</option>`).join('');
+    $('selH').value = H[Number(cur)] ? cur : '0';
+    $('selCtfPlot').value = H.some(h => h.id === curCtf) ? curCtf : H[0].id;
+  }
+
+  function fillParForm() {
+    $('pPL').value = par.pl;
+    $('pCI').value = par.ciKritis;
+    $('pPan').value = par.ciPan ?? 0.80;
+    $('pAmb').value = par.amb;
+    $('pHujan').value = par.hujan;
+  }
+
+  document.querySelectorAll('nav button').forEach(b => b.onclick = () => switchTab(b.dataset.t));
+
+  // Theme toggle
+  const savedTheme = load('sl2_theme', null);
+  if (savedTheme) document.documentElement.setAttribute('data-theme', savedTheme);
+  $('btnTheme').onclick = () => {
+    const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', next);
+    save('sl2_theme', next);
+  };
+
+  // Tab 1 events
+  $('selH').onchange = e => showForm(Number(e.target.value));
+  ['inLuas', 'inAir', 'inCI', 'inPan', 'inAmb', 'inMasak', 'inGenang'].forEach(id => {
+    $(id).addEventListener('input', () => renderDecision(readDraftFromForm()));
+  });
+  $('btnSim5').onclick = simulate5Points;
+  $('btnSim1').onclick = () => {
+    const h = currentPlot();
+    const nextPt = ((profiles[h.id]?.length || 0) % 5) + 1;
+    recordOneSimulatedPoint(h, nextPt);
+  };
+  $('btnOverload').onclick = simulateOverload;
+  $('btnSave').onclick = () => {
+    const idx = Number($('selH').value);
+    const updated = readDraftFromForm();
+    const c = classify(updated);
+    updated.pts = Math.max(profiles[updated.id]?.length || 0, updated.genang ? 0 : 3);
+    if (c.lv === 2) updated.redHist = Math.max(updated.redHist || 0, 1);
+    H[idx] = updated;
+    save('sl2_h', H);
+    markPending(`Simpan ukur ${updated.id} → ${c.st}`);
+    fillSelectors();
+    showForm(idx);
+    renderStatusAndQueue();
+    toast(`Blok ${updated.id} tersimpan: ${c.st}`);
+  };
+  $('btnGps').onclick = () => {
+    if (!navigator.geolocation) { toast('GPS tidak tersedia, memakai koordinat sawah lokal'); return; }
+    navigator.geolocation.getCurrentPosition(pos => {
+      const s = `${pos.coords.latitude.toFixed(4).replace('-', '−').replace('.', ',')}, ${pos.coords.longitude.toFixed(4).replace('.', ',')}`;
+      const h = currentPlot();
+      h.gps = s;
+      $('gpsTag').textContent = `GPS: ${s}`;
+      save('sl2_h', H);
+      toast('Koordinat GPS diperbarui');
+    }, () => toast('Izin GPS ditolak — memakai koordinat tersimpan'));
+  };
+  $('btnBleTop').onclick = connectBLE;
+  $('btnBlePanel').onclick = connectBLE;
+
+  // Tab 2 events
+  $('grid').onclick = e => {
+    const t = e.target.closest('.tile');
+    if (!t) return;
+    showForm(Number(t.dataset.i));
+    switchTab('ukur');
+  };
+  $('btnAddPlot').onclick = () => { $('addPlotBox').style.display = 'block'; $('newId').value = `B-${String(H.length + 1).padStart(2, '0')}`; };
+  $('btnCloseAdd').onclick = () => { $('addPlotBox').style.display = 'none'; };
+  $('btnCreatePlot').onclick = () => {
+    const id = ($('newId').value || `B-${H.length + 1}`).trim().toUpperCase();
+    H.push({
+      id,
+      luas: Math.max(0.1, Number($('newLuas').value) || 1.0),
+      air: Number($('newAir').value) || 39,
+      ci: 0.45, amb: 1.5, genang: false,
+      masak: Number($('newMasak').value) || 1,
+      pts: 0, redHist: 0, done: false, gps: '−6,4340, 108,0790',
+    });
+    save('sl2_h', H);
+    markPending(`Tambah blok baru ${id}`);
+    $('addPlotBox').style.display = 'none';
+    fillSelectors();
+    renderStatusAndQueue();
+    toast(`Blok ${id} ditambahkan`);
+  };
+
+  // Tab 3 events
+  document.querySelectorAll('[data-qf]').forEach(b => {
+    b.onclick = () => {
+      qFilter = b.dataset.qf;
+      document.querySelectorAll('[data-qf]').forEach(x => {
+        x.classList.toggle('accent', x === b);
+        x.classList.toggle('alt', x !== b);
+      });
+      renderStatusAndQueue();
+    };
+  });
+  $('btnCopyWa').onclick = () => {
+    const unit = $('selUnit').value;
+    const sorted = H.map(h => ({h, c: classify(h)})).filter(x => !x.h.done).sort((a, b) => a.c.lv - b.c.lv || b.h.masak - a.h.masak);
+    const text = `*JADWAL PANEN SIAP LINTAS*\n${unit} | Hujan BMKG: ${par.hujan} mm\n\n` +
+      sorted.map((o, i) => `${i + 1}. Blok ${o.h.id} [${o.c.st}] (${fmt(o.h.luas, 1)} ha, masak +${o.h.masak} hr) — ${o.c.act}`).join('\n');
+    if (navigator.clipboard?.writeText) navigator.clipboard.writeText(text).then(() => toast('Jadwal antrean disalin — siap tempel ke WhatsApp')).catch(() => toast('Jadwal WA siap (salin manual)'));
+    else toast('Salin jadwal siap (lihat log)');
+    addLog('# Jadwal WA disalin untuk ' + unit, 'ok');
+  };
+
+  // Tab 4 events
+  $('selCtfPlot').onchange = renderCtf;
+  $('ctfGrid').onclick = e => {
+    const cell = e.target.closest('.ctf-cell');
+    if (!cell) return;
+    const plotId = $('selCtfPlot').value;
+    const arr = getCtf(plotId);
+    const idx = Number(cell.dataset.ci);
+    arr[idx] = (arr[idx] + 1) % 5;
+    save('sl2_ctf', ctfMaps);
+    renderCtf();
+  };
+  $('btnSimCtf').onclick = () => {
+    const plotId = $('selCtfPlot').value;
+    ctfMaps[plotId] = makeCtfPreset('fixed');
+    save('sl2_ctf', ctfMaps);
+    markPending(`Peta jalur tetap ${plotId}`);
+    renderCtf();
+    toast(`Simulasi Jalur Tetap (CTF) diterapkan pada ${plotId}`);
+  };
+  $('btnSimRand').onclick = () => {
+    const plotId = $('selCtfPlot').value;
+    ctfMaps[plotId] = makeCtfPreset('random');
+    save('sl2_ctf', ctfMaps);
+    renderCtf();
+    toast(`Simulasi lintasan acak diterapkan pada ${plotId} (bandingkan % terinjak)`);
+  };
+  $('btnClearCtf').onclick = () => {
+    const plotId = $('selCtfPlot').value;
+    ctfMaps[plotId] = new Array(CTF_COLS * CTF_ROWS).fill(0);
+    save('sl2_ctf', ctfMaps);
+    renderCtf();
+  };
+  $('btnTrackGps').onclick = () => {
+    const plotId = $('selCtfPlot').value;
+    if (gpsWatchId !== null) {
+      clearInterval(gpsWatchId);
+      gpsWatchId = null;
+      $('btnTrackGps').textContent = 'Rekam GPS Kabin';
+      toast('Rekaman jejak GPS kabin dihentikan');
+      return;
+    }
+    const arr = getCtf(plotId);
+    const lanes = [1, 4, 7];
+    let step = 0;
+    $('btnTrackGps').textContent = 'Hentikan Rekam GPS';
+    toast('Merekam jejak GPS kabin di jalur tetap...');
+    gpsWatchId = setInterval(() => {
+      const col = lanes[Math.floor(step / CTF_ROWS) % lanes.length];
+      const row = step % CTF_ROWS;
+      arr[row * CTF_COLS + col] = Math.min(4, arr[row * CTF_COLS + col] + 1);
+      save('sl2_ctf', ctfMaps);
+      renderCtf();
+      step++;
+      if (step >= CTF_ROWS * lanes.length) {
+        clearInterval(gpsWatchId);
+        gpsWatchId = null;
+        $('btnTrackGps').textContent = 'Rekam GPS Kabin';
+        markPending(`Jejak GPS kabin ${plotId}`);
+        toast('Rekaman lintasan jalur tetap selesai');
+      }
+    }, 160);
+  };
+
+  // Tab 6 events
+  $('selSoil').onchange = e => {
+    const p = SOIL_PRESETS[e.target.value];
+    if (!p) return;
+    $('pPL').value = p.pl;
+    $('pCI').value = p.ciKritis;
+    $('pPan').value = p.ciPan;
+    $('pAmb').value = p.amb;
+  };
+  $('btnPar').onclick = () => {
+    par = {
+      pl: Math.max(10, Number($('pPL').value) || 44),
+      ciKritis: Math.max(0.05, Number($('pCI').value) || 0.30),
+      ciPan: Math.max(0.2, Number($('pPan').value) || 0.80),
+      amb: Math.max(1, Number($('pAmb').value) || 5),
+      hujan: Math.max(0, Number($('pHujan').value) || 0),
+    };
+    save('sl2_par', par);
+    markPending('Update parameter kalibrasi tanah');
+    renderStatusAndQueue();
+    renderDecision(readDraftFromForm());
+    drawProfile(currentPlot().id);
+    toast('Parameter kalibrasi tanah diterapkan');
+  };
+  $('btnReset').onclick = () => {
+    par = structuredClone(DEF_PAR);
+    H = structuredClone(DEF_H);
+    ctfMaps = {'B-07': makeCtfPreset('fixed'), 'B-04': makeCtfPreset('random')};
+    profiles = {};
+    syncQueue = {pending: 0, lastSync: 'Data contoh dimuat'};
+    save('sl2_par', par); save('sl2_h', H); save('sl2_ctf', ctfMaps); save('sl2_sync', syncQueue);
+    fillSelectors(); fillParForm(); showForm(0); renderStatusAndQueue(); renderCtf(); updateSyncUI();
+    toast('Data contoh dikembalikan');
+  };
+  const doSync = () => {
+    syncQueue.pending = 0;
+    syncQueue.lastSync = new Date().toLocaleTimeString('id-ID', {hour:'2-digit', minute:'2-digit'});
+    save('sl2_sync', syncQueue);
+    updateSyncUI();
+    toast('Sinkronisasi data ke basis data UPJA berhasil (simulasi)');
+  };
+  $('btnSyncNow').onclick = doSync;
+  $('btnSyncTop').onclick = () => { if (syncQueue.pending) doSync(); else switchTab('atur'); };
+  $('btnExportCsv').onclick = exportCSV;
+  window.addEventListener('online', updateSyncUI);
+  window.addEventListener('offline', updateSyncUI);
+
+  // Tab 5 (Indramayu Feasibility) events
+  ['fHa', 'fCost', 'fOps', 'fYield', 'fPrice', 'fRisk', 'fSave', 'fBog'].forEach(id => $(id).addEventListener('input', renderFeasibility));
+  $('btnScenMt1').onclick = () => applyIndramayuSeason('mt1');
+  $('btnScenMt2').onclick = () => applyIndramayuSeason('mt2');
+  $('btnScenDry').onclick = () => applyIndramayuSeason('dry');
+  $('btnCopyFeas').onclick = () => {
+    const txt = `STUDI KELAYAKAN EX-ANTE SIAP LINTAS — KAB. INDRAMAYU (DI RENTANG)\nLuas layanan: ${$('fHa').value} ha/musim | Biaya alat Th.1: Rp${Number($('fCost').value).toLocaleString('id-ID')} | Operasional: Rp${Number($('fOps').value).toLocaleString('id-ID')}/ha/musim\nProduktivitas GKP: ${$('fYield').value} t/ha | HPP GKP: Rp${Number($('fPrice').value).toLocaleString('id-ID')}/kg\nSkenario: ${$('fRisk').value}% petak basah, ${$('fSave').value}% hasil terselamatkan, ${$('fBog').value} insiden terperosok dicegah.`;
+    if (navigator.clipboard?.writeText) navigator.clipboard.writeText(txt).then(() => toast('Ringkasan studi kelayakan disalin')).catch(() => toast('Ringkasan siap digunakan'));
+    else toast('Ringkasan siap digunakan');
+  };
+
+  // Guide modal & 1-click judge demo launchers (auto-starts on first visit)
+  const openGuide = () => $('guideModal').classList.add('open');
+  const closeGuide = () => {
+    $('guideModal').classList.remove('open');
+    if ($('chkDontShowGuide')?.checked) save('sl2_guide_seen', true);
+  };
+  $('btnGuide').onclick = openGuide;
+  $('btnCloseGuide').onclick = closeGuide;
+  $('btnStartExplore').onclick = closeGuide;
+  $('btnModeSim3d').onclick = () => setEmbedMode('sim3d');
+  $('btnModeBlueprint').onclick = () => setEmbedMode('blueprint');
+  $('btnSimReload').onclick = () => setEmbedMode(embedMode, true);
+  $('btnSimFs').onclick = () => {
+    const box = $('simStageBox');
+    if (document.fullscreenElement) document.exitFullscreen?.();
+    else if (box.requestFullscreen) box.requestFullscreen().catch(() => toast('Gunakan tombol Buka Tab Baru untuk layar penuh'));
+    else toast('Gunakan tombol Buka Tab Baru untuk layar penuh');
+  };
+  $('demoSim3d').onclick = () => {
+    closeGuide();
+    switchTab('sim3d');
+    setEmbedMode('sim3d');
+    toast('Simulator 3D penetrometer aktif — klik langsung di dalam layar 3D untuk mengambil alih');
+  };
+  $('demoBlueprint').onclick = () => {
+    closeGuide();
+    switchTab('sim3d');
+    setEmbedMode('blueprint');
+    toast('Prototipe Blueprint Teardown aktif');
+  };
+  $('tourOpenSim').onclick = () => { switchTab('sim3d'); setEmbedMode('sim3d'); };
+  $('tourOpenBp').onclick = () => { switchTab('sim3d'); setEmbedMode('blueprint'); };
+  $('guideModal').onclick = e => { if (e.target === $('guideModal')) closeGuide(); };
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') {
+      closeGuide();
+      closeProofModal();
+      closeCabMode();
+    }
+  });
+
+  // -------------------- Inovasi 1: Mode Kabin Operator (High-Contrast + WakeLock + Flash/Vibrate) --------------------
+  async function requestCabWakeLock() {
+    if (!('wakeLock' in navigator)) { $('cabWakePill').textContent = 'Mode Kontras Tinggi'; return; }
+    try {
+      wakeLock = await navigator.wakeLock.request('screen');
+      $('cabWakePill').textContent = 'Layar Tetap Menyala';
+    } catch {
+      $('cabWakePill').textContent = 'Mode Kontras Tinggi';
+    }
+  }
+  function releaseCabWakeLock() {
+    if (wakeLock) { wakeLock.release().catch(() => {}); wakeLock = null; }
+  }
+
+  function renderCabMode() {
+    const h = H[cabPlotIdx] || H[0];
+    const c = classify(h);
+    const op = getOpGuidance(h, c);
+    const retest = getRetestWindow(h, c);
+    $('cabSelPlot').innerHTML = H.map((x, i) => `<option value="${i}">Blok ${x.id} (${fmt(x.luas, 1)} ha)</option>`).join('');
+    $('cabSelPlot').value = String(cabPlotIdx);
+    $('cabSelCombine').value = combineType;
+
+    const hero = $('cabHero');
+    hero.className = `cab-hero ${c.st}`;
+    hero.innerHTML = `
+      <div class="cab-hero-top">
+        <div class="cab-status-lbl">${c.st}</div>
+        <div class="cab-plot-lbl">BLOK ${h.id} · ${fmt(h.luas, 1)} ha</div>
+      </div>
+      <p class="cab-instr">${op.shortRule}</p>
+      <p class="cab-sub">${retest ? `Jadwal cek ulang (${retest.days}): ${retest.headline}` : op.rule}</p>
+      <div class="cab-metrics">
+        <div class="cab-m"><span>Batas Isi Tangki</span><b>${op.tank}</b></div>
+        <div class="cab-m"><span>Rasio Kadar Air (r)</span><b>${fmt(c.r, 2)}</b></div>
+        <div class="cab-m"><span>CI 0–15 / 15–30 cm</span><b>${fmt(h.ci, 2)} / ${fmt(c.ciPan, 2)} MPa</b></div>
+      </div>`;
+
+    const isRec = gpsWatchId !== null;
+    $('cabBtnHarvest').classList.toggle('rec', isRec);
+    $('cabBtnHarvest').textContent = isRec
+      ? `SELESAI PANEN · HENTIKAN GPS (${h.id})`
+      : h.done
+        ? `PANEN ULANG · REKAM GPS (${h.id})`
+        : `MULAI PANEN · REKAM GPS (${h.id})`;
+  }
+
+  function openCabMode(idx = Number($('selH').value) || 0) {
+    closeGuide();
+    cabPlotIdx = H[idx] ? idx : 0;
+    $('cabWarnBanner').classList.remove('show');
+    renderCabMode();
+    $('cabOverlay').classList.add('open');
+    requestCabWakeLock();
+  }
+
+  function closeCabMode() {
+    $('cabOverlay').classList.remove('open', 'cab-alert');
+    $('cabWarnBanner').classList.remove('show');
+    releaseCabWakeLock();
+  }
+
+  function triggerCabAlert() {
+    const ov = $('cabOverlay');
+    ov.classList.remove('cab-alert');
+    void ov.offsetWidth; // restart keyframe cleanly
+    ov.classList.add('cab-alert');
+    $('cabWarnBanner').classList.add('show');
+    if (navigator.vibrate) navigator.vibrate([220, 90, 220, 90, 260]);
+    clearTimeout(triggerCabAlert._t);
+    triggerCabAlert._t = setTimeout(() => {
+      ov.classList.remove('cab-alert');
+      $('cabWarnBanner').classList.remove('show');
+    }, 2600);
+  }
+
+  $('btnCabTop').onclick = () => openCabMode(Number($('selH').value) || 0);
+  $('btnCloseCab').onclick = closeCabMode;
+  $('cabSelPlot').onchange = e => {
+    cabPlotIdx = Number(e.target.value) || 0;
+    showForm(cabPlotIdx);
+    renderCabMode();
+  };
+  $('cabSelCombine').onchange = e => {
+    combineType = e.target.value;
+    save('sl2_combine', combineType);
+    renderDecision(readDraftFromForm());
+    renderCabMode();
+  };
+  $('cabBtnTestWarn').onclick = triggerCabAlert;
+  $('cabBtnHarvest').onclick = () => {
+    const h = H[cabPlotIdx] || H[0];
+    $('selCtfPlot').value = h.id;
+    const wasRec = gpsWatchId !== null;
+    $('btnTrackGps').click();
+    if (wasRec) {
+      h.done = true;
+      save('sl2_h', H);
+      markPending(`Mode Kabin: selesai panen ${h.id}`);
+      renderStatusAndQueue();
+    }
+    renderCabMode();
+  };
+  $('cabBtnProof').onclick = () => openProofModal(H[cabPlotIdx] || H[0]);
+
+  // -------------------- Inovasi 2: Tameng Sosial Digital (Kartu Bukti WA + PNG Luring) --------------------
+  let activeProofPlot = null;
+
+  function formatStamp() {
+    const now = new Date();
+    return now.toLocaleDateString('id-ID', {day:'2-digit', month:'short', year:'numeric'}) + ' · ' +
+      now.toLocaleTimeString('id-ID', {hour:'2-digit', minute:'2-digit'}) + ' WIB';
+  }
+
+  function buildProofWaText(h) {
+    const c = classify(h);
+    const op = getOpGuidance(h, c);
+    const rt = getRetestWindow(h, c);
+    const lines = [
+      `*LAPORAN UJI LAHAN — SIAP LINTAS*`,
+      `Waktu: ${formatStamp()} | GPS: ${h.gps || 'DI Rentang Indramayu'}`,
+      `Blok: *${h.id}* (${fmt(h.luas, 1)} ha) | Mesin: ${op.combineLabel}`,
+      `Status Kelayakan Lintas: *${c.st}*${c.falseGreen ? ' (Kering Semu — bawah masih lembek)' : ''}`,
+      `Data Penetrometer: r = ${fmt(c.r, 2)} (batas plastis ${fmt(par.pl, 0)}%) · Kekuatan atas 0–15 cm = ${fmt(h.ci, 2)} MPa · Tapak bajak 15–30 cm = ${fmt(c.ciPan, 2)} MPa · Hujan BMKG = ${par.hujan} mm`,
+      `Aturan Operasi: ${op.rule}`,
+    ];
+    if (rt) lines.push(`Jadwal Cek Ulang: ${rt.headline} (${rt.note})`);
+    lines.push(`— Diterbitkan otomatis oleh Penetrometer SIAP LINTAS (SOP UPJA & Mitra Cai)`);
+    return lines.join('\n');
+  }
+
+  function openProofModal(h) {
+    activeProofPlot = h || readDraftFromForm();
+    const c = classify(activeProofPlot);
+    const op = getOpGuidance(activeProofPlot, c);
+    const rt = getRetestWindow(activeProofPlot, c);
+    const stamp = formatStamp();
+    $('proofCardBody').innerHTML = `
+      <div class="proof-card ${c.st}">
+        <div class="proof-stamp">
+          <span>SIAP LINTAS · SOP UPJA DI RENTANG</span>
+          <span>${stamp}</span>
+        </div>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+            <span class="pill ${c.st}" style="font-size:13px;padding:4px 10px">${c.st}</span>
+            <b style="font-size:18px" class="mono">Blok ${activeProofPlot.id}</b>
+            <small class="mono">(${fmt(activeProofPlot.luas, 1)} ha)</small>
+          </div>
+          <span class="pill BIRU">${op.combineLabel}</span>
+        </div>
+        <small class="mono" style="display:block;margin-top:5px">GPS: ${activeProofPlot.gps || '−6,4361, 108,0788'} · Hujan BMKG 24 jam: ${par.hujan} mm</small>
+        <div class="proof-grid">
+          <div class="proof-metric"><small>Tingkat Kebasahan (r)</small><b>${fmt(c.r, 2)}</b></div>
+          <div class="proof-metric"><small>Kekuatan Atas (0–15 cm)</small><b>${fmt(activeProofPlot.ci, 2)} MPa</b></div>
+          <div class="proof-metric"><small>Tapak Bajak (15–30 cm)</small><b>${fmt(c.ciPan, 2)} MPa</b></div>
+        </div>
+        <div style="padding:9px 11px;border-radius:6px;background:var(--card);border:1px solid var(--line-soft);font-size:13px">
+          <b>Keputusan &amp; Aturan Operasi · Batas Tangki: ${op.tank}</b><br>
+          ${op.rule}
+        </div>
+        ${rt ? `<div class="retest-box"><b>Jadwal Cek Ulang (${rt.days}):</b> ${rt.headline}<br><small>${rt.note}</small></div>` : ''}
+      </div>`;
+    $('proofModal').classList.add('open');
+  }
+
+  function closeProofModal() {
+    $('proofModal').classList.remove('open');
+  }
+
+  function downloadProofPng(h) {
+    const c = classify(h);
+    const op = getOpGuidance(h, c);
+    const rt = getRetestWindow(h, c);
+    const cv = document.createElement('canvas');
+    cv.width = 960; cv.height = rt ? 660 : 560;
+    const ctx = cv.getContext('2d');
+    const colMap = {
+      HIJAU:  {bar:'#15803d', bg:'#e2f5e9', ink:'#125c2d'},
+      KUNING: {bar:'#c28700', bg:'#fef4d6', ink:'#7a5200'},
+      MERAH:  {bar:'#c43424', bg:'#fde8e5', ink:'#8f2014'},
+    }[c.st];
+
+    ctx.fillStyle = '#edf3ee'; ctx.fillRect(0, 0, cv.width, cv.height);
+    ctx.fillStyle = '#fafdfb'; ctx.fillRect(28, 28, cv.width - 56, cv.height - 56);
+    ctx.strokeStyle = '#cce0d2'; ctx.lineWidth = 2; ctx.strokeRect(28, 28, cv.width - 56, cv.height - 56);
+    ctx.fillStyle = colMap.bar; ctx.fillRect(28, 28, cv.width - 56, 12);
+
+    ctx.fillStyle = '#173d28'; ctx.font = '700 18px Consolas, monospace';
+    ctx.fillText('SIAP LINTAS · KARTU BUKTI STATUS KELAYAKAN LINTAS', 56, 76);
+    ctx.fillStyle = '#5d7466'; ctx.font = '600 15px Consolas, monospace';
+    ctx.fillText(`${formatStamp()}   |   GPS: ${h.gps || 'DI Rentang Indramayu'}   |   BMKG: ${par.hujan} mm`, 56, 102);
+
+    // Status pill
+    ctx.fillStyle = colMap.bg; ctx.fillRect(56, 126, 190, 54);
+    ctx.strokeStyle = colMap.bar; ctx.lineWidth = 2; ctx.strokeRect(56, 126, 190, 54);
+    ctx.fillStyle = colMap.ink; ctx.font = '800 30px Consolas, monospace';
+    ctx.fillText(c.st, 82, 163);
+
+    ctx.fillStyle = '#15241b'; ctx.font = '800 32px Segoe UI, sans-serif';
+    ctx.fillText(`Blok ${h.id} (${fmt(h.luas, 1)} ha)`, 268, 162);
+    ctx.fillStyle = '#334a3c'; ctx.font = '600 17px Segoe UI, sans-serif';
+    ctx.fillText(`Profil Mesin: ${op.combineLabel} · Batas Isi Tangki: ${op.tank}`, 268, 186);
+
+    // 3 metric boxes
+    const metrics = [
+      ['TINGKAT KEBASAHAN (r)', `${fmt(c.r, 2)} (PL ${fmt(par.pl, 0)}%)`],
+      ['KEKUATAN ATAS (0–15 cm)', `${fmt(h.ci, 2)} MPa`],
+      ['TAPAK BAJAK (15–30 cm)', `${fmt(c.ciPan, 2)} MPa`],
+    ];
+    metrics.forEach((m, idx) => {
+      const x = 56 + idx * 290;
+      ctx.fillStyle = '#f1f7f3'; ctx.fillRect(x, 212, 268, 86);
+      ctx.strokeStyle = '#cce0d2'; ctx.lineWidth = 1.5; ctx.strokeRect(x, 212, 268, 86);
+      ctx.fillStyle = '#5d7466'; ctx.font = '700 13px Consolas, monospace'; ctx.fillText(m[0], x + 16, 240);
+      ctx.fillStyle = '#15241b'; ctx.font = '800 24px Consolas, monospace'; ctx.fillText(m[1], x + 16, 276);
+    });
+
+    // Helper for wrapped text
+    const drawWrap = (text, x, y, maxW, lh) => {
+      const words = text.split(' '); let line = ''; let cy = y;
+      for (const w of words) {
+        const test = line ? `${line} ${w}` : w;
+        if (ctx.measureText(test).width > maxW) { ctx.fillText(line, x, cy); line = w; cy += lh; }
+        else line = test;
+      }
+      if (line) ctx.fillText(line, x, cy);
+      return cy + lh;
+    };
+
+    ctx.fillStyle = '#f1f7f3'; ctx.fillRect(56, 320, 848, 118);
+    ctx.strokeStyle = '#cce0d2'; ctx.strokeRect(56, 320, 848, 118);
+    ctx.fillStyle = '#173d28'; ctx.font = '700 15px Consolas, monospace';
+    ctx.fillText('KEPUTUSAN & ATURAN OPERASI (BATAS AMAN EMPIRIS · KALIBRASI LOKAL)', 74, 348);
+    ctx.fillStyle = '#15241b'; ctx.font = '700 20px Segoe UI, sans-serif';
+    drawWrap(op.rule, 74, 382, 810, 28);
+
+    if (rt) {
+      ctx.fillStyle = '#fde8e5'; ctx.fillRect(56, 456, 848, 108);
+      ctx.strokeStyle = '#e6a39a'; ctx.strokeRect(56, 456, 848, 108);
+      ctx.fillStyle = '#c43424'; ctx.font = '700 15px Consolas, monospace';
+      ctx.fillText(`JADWAL CEK ULANG (${rt.days})`, 74, 484);
+      ctx.fillStyle = '#15241b'; ctx.font = '700 18px Segoe UI, sans-serif';
+      drawWrap(rt.headline, 74, 514, 810, 24);
+      ctx.fillStyle = '#5d7466'; ctx.font = '500 13px Segoe UI, sans-serif';
+      ctx.fillText(rt.note, 74, 548);
+    }
+
+    ctx.fillStyle = '#5d7466'; ctx.font = '600 14px Consolas, monospace';
+    ctx.fillText('Diterbitkan luring oleh Penetrometer IoT SIAP LINTAS · SOP UPJA & Mitra Cai (DI Rentang)', 56, cv.height - 52);
+
+    const a = document.createElement('a');
+    a.href = cv.toDataURL('image/png');
+    a.download = `bukti-siap-lintas-${h.id}-${c.st}.png`;
+    a.click();
+    toast(`Kartu Bukti ${h.id} (${c.st}) diunduh — siap kirim ke WhatsApp`);
+  }
+
+  $('btnCloseProof').onclick = closeProofModal;
+  $('proofModal').onclick = e => { if (e.target === $('proofModal')) closeProofModal(); };
+  $('btnProofCopyWa').onclick = () => {
+    const h = activeProofPlot || readDraftFromForm();
+    const txt = buildProofWaText(h);
+    if (navigator.clipboard?.writeText) navigator.clipboard.writeText(txt).then(() => toast('Pesan Kartu Bukti WA disalin — siap kirim ke Penebas/UPJA')).catch(() => toast('Pesan Kartu Bukti WA siap digunakan'));
+    else toast('Pesan Kartu Bukti WA siap digunakan');
+    addLog(`# Kartu Bukti WA ${h.id} disalin`, 'ok');
+  };
+  $('btnProofPng').onclick = () => downloadProofPng(activeProofPlot || readDraftFromForm());
+
+  $('demoFalseGreen').onclick = () => {
+    closeGuide();
+    switchTab('ukur');
+    showForm(0);
+    $('inAir').value = '34.0';
+    $('inCI').value = '0.55';
+    $('inPan').value = '0.60';
+    $('inGenang').checked = false;
+    renderDecision(readDraftFromForm());
+    toast('Demo False Green aktif: permukaan kering (r=0,77), tapak 15–30 cm lunak (0,60 MPa)');
+  };
+  $('demoBle5').onclick = () => {
+    closeGuide();
+    switchTab('ukur');
+    showForm(6); // Blok B-07
+    simulate5Points();
+  };
+  $('demoRain').onclick = () => {
+    closeGuide();
+    switchTab('status');
+    setRain(18);
+  };
+  $('demoCtf').onclick = () => {
+    closeGuide();
+    switchTab('jalur');
+    $('selCtfPlot').value = 'B-07';
+    ctfMaps['B-07'] = makeCtfPreset('fixed');
+    renderCtf();
+    toast('Peta Jalur Tetap 10×10 m: klik "Simulasi Acak" untuk membandingkan');
+  };
+  $('demoIndramayu').onclick = () => {
+    closeGuide();
+    switchTab('kelayakan');
+    applyIndramayuSeason('mt1');
+  };
+  $('demoCabMode').onclick = () => {
+    closeGuide();
+    showForm(6); // Blok B-07 (KUNING)
+    openCabMode(6);
+    toast('Mode Kabin aktif (Blok B-07 · KUNING): coba tombol "Uji Kilatan ≥ 3× Lintasan"');
+  };
+  $('demoProofCard').onclick = () => {
+    closeGuide();
+    switchTab('ukur');
+    showForm(3); // Blok B-04 (MERAH)
+    openProofModal(H[3]);
+    toast('Kartu Bukti Uji Lahan siap disalin ke WA atau diunduh PNG');
+  };
+
+  // -------------------- Animated Auto-Tour (starts automatically on first visit) --------------------
+  let tourIdx = -1, tourPaused = false, tourElapsed = 0, tourTick = null, tourSubTimer = null, tourActive = false;
+  let spotEl = null;
+
+  function clearSpot() {
+    if (spotEl) { spotEl.classList.remove('tour-spot'); spotEl = null; }
+  }
+  function setSpot(el) {
+    clearSpot();
+    if (!el) return;
+    spotEl = el;
+    spotEl.classList.add('tour-spot');
+    try { spotEl.scrollIntoView({behavior: 'smooth', block: 'center'}); } catch {}
+  }
+
+  const TOUR_STEPS = [
+    {
+      ms: 5600,
+      title: '1. Penetrometer BLE 5 Titik (Pola W) & Profil CI 0–40 cm',
+      desc: 'Alat mengukur tahanan penetrasi 0–40 cm tiap 1 cm lewat BLE UART Nordic (luring + LittleFS). Kurva rata-rata 5 titik dan pita tapak bajak (19,5–28,8 cm) langsung terbentuk.',
+      run() {
+        switchTab('ukur');
+        showForm(6); // Blok B-07
+        simulate5Points();
+        setSpot($('prof').closest('.card'));
+      },
+    },
+    {
+      ms: 5600,
+      title: '2. Logika Dua Zona Anti-False Green (0–15 & 15–30 cm)',
+      desc: 'Permukaan tanah liat sering berkerak kering (r = 0,77), tetapi puncak tapak 15–30 cm masih lunak (0,60 MPa). Sistem otomatis mendeteksi FALSE GREEN dan mencegah combine masuk.',
+      run() {
+        clearInterval(simTimer); $('btnSim5').disabled = false;
+        switchTab('ukur');
+        showForm(0);
+        $('inAir').value = '34.0'; $('inCI').value = '0.55'; $('inPan').value = '0.60'; $('inGenang').checked = false;
+        renderDecision(readDraftFromForm());
+        setSpot($('hasil').closest('.card'));
+      },
+    },
+    {
+      ms: 5600,
+      title: '3. Peta Status, Cuaca BMKG (>10 mm) & Peringatan H-14 Mitra Cai',
+      desc: 'Saat prakiraan hujan 24 jam > 10 mm, seluruh blok otomatis turun 1 tingkat. Pengurus irigasi Mitra Cai (P3A) juga dapat dikirimi peringatan tutup air sejak H-14 via WhatsApp.',
+      run() {
+        switchTab('status');
+        setRain(18);
+        setSpot($('p3aCard'));
+      },
+    },
+    {
+      ms: 5200,
+      title: '4. Antrean Panen UPJA & Insentif Green-Slot (−8%)',
+      desc: 'Urutan otomatis HIJAU → KUNING → MERAH menurut umur masak gabah. Blok hijau mendapat diskon tarif panen; blok merah lewat masak > 5 hr dipanen darurat di jalur tetap.',
+      run() {
+        setRain(6);
+        switchTab('antrean');
+        setSpot($('queue').closest('.card'));
+      },
+    },
+    {
+      ms: 6000,
+      title: '5. Peta Frekuensi Lintasan 10 × 10 m (Acak → Jalur Tetap)',
+      desc: 'Perhatikan perbandingan otomatis di layar: pola acak menginjak ±70% petak, sedangkan Jalur Tetap (CTF) menurunkannya ke 35% sehingga 65% zona akar tetap gembur.',
+      run() {
+        switchTab('jalur');
+        $('selCtfPlot').value = 'B-07';
+        ctfMaps['B-07'] = makeCtfPreset('random');
+        renderCtf();
+        setSpot($('ctfGrid').closest('.card'));
+        clearTimeout(tourSubTimer);
+        tourSubTimer = setTimeout(() => {
+          if (!tourActive || tourIdx !== 4) return;
+          ctfMaps['B-07'] = makeCtfPreset('fixed');
+          renderCtf();
+          toast('Beralih ke Jalur Tetap: area terinjak turun ke 35% (65% zona akar bebas)');
+        }, 2300);
+      },
+    },
+    {
+      ms: 5600,
+      title: '6. Studi Kelayakan Ex-Ante: DI Rentang, Kab. Indramayu',
+      desc: 'Simulasi 1 unit UPJA (100 ha/musim; investasi alat Rp10.000/ha, operasional Rp38.000/ha/musim) pada MT I Rendeng: menyelamatkan 1% hasil pada 30% petak basah bernilai Rp11,7 juta/musim, B/C ratio >11× terhadap biaya alat dan >3× terhadap total biaya operasional (HPP GKP Rp6.500/kg).',
+      run() {
+        switchTab('kelayakan');
+        applyIndramayuSeason('mt1');
+        setSpot($('feKpi'));
+      },
+    },
+    {
+      ms: 5800,
+      title: '7. Mode Kabin Operator & Profil Combine (Kontras Tinggi)',
+      desc: 'Dirancang untuk kabin bising (>85 dB) & terik matahari: status warna penuh, aturan batas tangki & larangan putar di tempat sesuai tipe combine, serta kilatan merah + getar saat melintas ≥3× di sel yang sama.',
+      run() {
+        applyIndramayuSeason('mt2');
+        showForm(6); // Blok B-07 (KUNING)
+        openCabMode(6);
+        clearTimeout(tourSubTimer);
+        tourSubTimer = setTimeout(() => {
+          if (!tourActive || tourIdx !== 6) return;
+          triggerCabAlert();
+        }, 2200);
+      },
+    },
+    {
+      ms: 5600,
+      title: '8. Kartu Bukti Uji Lahan (Kirim WA) & Jadwal Cek Ulang',
+      desc: 'Laporan objektif berstempel GPS & waktu untuk petani, penebas, & UPJA lengkap dengan jadwal cek ulang empiris blok MERAH — siap salin ke WA atau unduh kartu PNG 100% luring.',
+      run() {
+        switchTab('ukur');
+        showForm(3); // Blok B-04 (MERAH)
+        openProofModal(H[3]);
+      },
+    },
+    {
+      ms: 0, // berhenti pada langkah terakhir agar juri leluasa menjelajahi Simulator 3D & Blueprint
+      title: '9. Simulator 3D Penetrometer & Prototipe Blueprint Teknis',
+      desc: 'Tur selesai! Simulator 3D penetrometer (dengan penahan beban lebih, pelat pijak 25×35 cm, 3 gland PG7 & x-ray casing) kini langsung aktif di layar. Anda juga dapat beralih ke Blueprint Teknis atau membuka tab layar penuh.',
+      links: true,
+      run() {
+        setRain(6);
+        switchTab('sim3d');
+        setEmbedMode('sim3d');
+        setSpot($('simStageBox'));
+      },
+    },
+  ];
+
+  function stopTour(remember = true) {
+    tourActive = false;
+    tourPaused = false;
+    clearInterval(tourTick);
+    clearTimeout(tourSubTimer);
+    clearSpot();
+    closeCabMode();
+    closeProofModal();
+    $('tourDock').classList.remove('on', 'paused');
+    document.body.classList.remove('tour-active');
+    if (remember) save('sl2_tour_seen', true);
+  }
+
+  function runTourStep(i) {
+    clearInterval(tourTick);
+    clearTimeout(tourSubTimer);
+    closeCabMode();
+    closeProofModal();
+    tourIdx = Math.max(0, Math.min(TOUR_STEPS.length - 1, i));
+    const step = TOUR_STEPS[tourIdx];
+    tourElapsed = 0;
+    tourActive = true;
+    $('tourDock').classList.add('on');
+    $('tourDock').classList.toggle('paused', tourPaused);
+    document.body.classList.add('tour-active');
+    $('tourStepLbl').textContent = `TUR OTOMATIS · ${tourIdx + 1} / ${TOUR_STEPS.length}`;
+    $('tourTitle').textContent = step.title;
+    $('tourDesc').textContent = step.desc;
+    $('tourLinks').classList.toggle('show', Boolean(step.links));
+    $('tourPrev').disabled = tourIdx === 0;
+    $('tourNext').disabled = tourIdx === TOUR_STEPS.length - 1;
+    $('tourPause').textContent = step.ms === 0 ? 'Selesai' : tourPaused ? 'Lanjut' : 'Jeda';
+    $('tourBar').style.width = step.ms === 0 ? '100%' : '0%';
+    step.run();
+
+    if (step.ms > 0) {
+      tourTick = setInterval(() => {
+        if (!tourActive || tourPaused) return;
+        tourElapsed += 100;
+        $('tourBar').style.width = `${Math.min(100, (tourElapsed / step.ms) * 100).toFixed(1)}%`;
+        if (tourElapsed >= step.ms) runTourStep(tourIdx + 1);
+      }, 100);
+    } else {
+      save('sl2_tour_seen', true);
+    }
+  }
+
+  function startAutoTour() {
+    closeGuide();
+    tourPaused = false;
+    runTourStep(0);
+  }
+
+  $('btnTourTop').onclick = startAutoTour;
+  $('tourReplay').onclick = startAutoTour;
+  $('tourPrev').onclick = () => runTourStep(tourIdx - 1);
+  $('tourNext').onclick = () => runTourStep(tourIdx + 1);
+  $('tourStop').onclick = () => stopTour(true);
+  $('tourList').onclick = () => { stopTour(true); openGuide(); };
+  $('tourPause').onclick = () => {
+    if (TOUR_STEPS[tourIdx]?.ms === 0) { stopTour(true); return; }
+    tourPaused = !tourPaused;
+    $('tourDock').classList.toggle('paused', tourPaused);
+    $('tourPause').textContent = tourPaused ? 'Lanjut' : 'Jeda';
+  };
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && tourActive) stopTour(true); });
+
+  // Init
+  fillSelectors();
+  fillParForm();
+  showForm(0);
+  renderStatusAndQueue();
+  renderCtf();
+  renderFeasibility();
+  updateSyncUI();
+  moveNavInk();
+  addLog('# SIAP LINTAS siap · DI Rentang Indramayu · BLE UART Nordic');
+  if (!load('sl2_tour_seen', false)) setTimeout(startAutoTour, 350);
+})();
+</script>
+</body>
+</html>
